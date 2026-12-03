@@ -25,7 +25,8 @@ def addfoot(s):
     return s[:i]+FOOT+'\n'+s[i:]
 NAV=('<nav style="max-width:1240px;margin:0 auto;padding:10px max(5vw,16px) 0;font-size:15px">'
  '<a href="./" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid rgba(127,127,127,.35);border-radius:22px;color:inherit;text-decoration:none;font-weight:600">'
- '<span aria-hidden="true">←</span> Všetky kalkulačky</a></nav>')
+ '<span aria-hidden="true">←</span> Všetky kalkulačky</a></nav>'
+ '<script>try{if(history.length<=1){var u=location.href;history.replaceState({kalkIdx:1},"",new URL("./",u).href);history.pushState(null,"",u)}addEventListener("popstate",function(e){if(e.state&&e.state.kalkIdx)location.replace(new URL("./",location.href).href)})}catch(e){}</script>')
 def addnav(s):
     if 'Všetky kalkulačky</a></nav>' in s: return s
     i=s.find('<body');j=s.find('>',i)+1
