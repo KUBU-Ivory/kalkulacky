@@ -68,6 +68,8 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
 .path dt{color:var(--mute)}
 .path dd{margin:0;font-weight:600;text-align:right;white-space:nowrap}
 .path dt.t,.path dd.t{border-top:1px solid var(--line);padding-top:6px;color:var(--ink);font-weight:600;font-size:15px}
+.acc{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px;line-height:1.45}
+.acc b{color:var(--ink)}
 .what{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:14px}
 .what div{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--mute)}
 .what b{display:block;font:600 22px "Space Grotesk",sans-serif;color:var(--ink);margin:2px 0}
@@ -181,6 +183,7 @@ body.cl .adv-only{display:none}
       <table class="pros"><thead><tr><th></th><th>Byt na prenájom</th><th>ETF</th></tr></thead><tbody>
         <tr><td>Práca</td><td>Nájomníci, opravy, daňové priznanie.</td><td>Takmer žiadna, stačí trvalý príkaz.</td></tr>
         <tr><td>Dostupnosť peňazí</td><td>Predaj trvá mesiace a stojí peniaze.</td><td>Predaj za pár dní, aj po častiach.</td></tr>
+        <tr><td>Ako vybrať zisk</td><td>Len predajom celého bytu, alebo novým úverom na byt (refinancovanie), ktorý treba splácať aj s úrokmi.</td><td>Predáte len toľko, koľko potrebujete, napríklad iba výnos. Zvyšok zostáva investovaný a ďalej zarába.</td></tr>
         <tr><td>Riziko</td><td>Všetko v jednom byte a jednom meste. Hypotéka zväčšuje zisk aj stratu.</td><td>Rozložené medzi tisíce firiem, cena však môže krátkodobo klesnúť aj o 30 %.</td></tr>
         <tr><td>Začiatok</td><td>Treba desiatky tisíc eur a schválenú hypotéku.</td><td>Dá sa začať aj s 50 € mesačne.</td></tr>
         <tr><td>Dane</td><td>Nájom sa zdaňuje každý rok. Predaj je bez dane po 5 rokoch.</td><td>Predaj je bez dane po 1 roku držby. Zisk sa nezdaňuje, kým nepredáte.</td></tr>
@@ -339,12 +342,15 @@ function table(c){const by=c.Y.findIndex((d,k)=>k>0&&(d.prop>=d.etf)!==(c.Y[k-1]
 
 function compare(c){const L=c.last,H=S.H,pw=L.prop>=L.etf;
   $('cmpTitle').textContent='Z čoho sa skladá majetok po '+H+' '+yGen(H);
-  const card=(t,best,rows,tot)=>`<div class="path ${best?'best':''}">${best?'<span class="tag">Viac peňazí</span>':''}<h3>${t}</h3><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt class="t">Zostane vám</dt><dd class="t">${E(tot)}</dd></dl></div>`;
+  const card=(t,best,rows,tot,acc)=>`<div class="path ${best?'best':''}">${best?'<span class="tag">Viac peňazí</span>':''}<h3>${t}</h3><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt class="t">Zostane vám</dt><dd class="t">${E(tot)}</dd></dl><p class="acc">${acc}</p></div>`;
   const pr=[['Cena bytu ('+(S.g>=0?'+':'')+nf1.format(S.g)+' % ročne)',E(L.V)],['Náklady na predaj','−'+E(L.V-L.net)],['Zostatok hypotéky','−'+E(L.B)]];
   if(L.saleTax>0)pr.push(['Daň z predaja (pred '+LEG.casTestByt+' rokmi)','−'+E(L.saleTax)]);
   pr.push(['Odložené prebytky z nájmu',E(L.side)],['Zaplatené úroky banke (info)',E(L.intC)],['Zaplatená daň z nájmu (info)',E(L.taxR)]);
   const ep=[['Vložené na začiatku',E(S.O+S.K)],['Doplatky, ktoré by išli do bytu',E(L.own-S.O-S.K)],['Zhodnotenie ('+nf1.format(S.y)+' % ročne)',E(L.etf-L.own)],['Daň pri predaji',H>=LEG.casTestETF?'0 € (držba nad '+LEG.casTestETF+' rok)':'podľa sadzby']];
-  $('cmp').innerHTML=card('Byt na prenájom',pw,pr,L.prop)+card('Investícia do ETF',!pw,ep,L.etf);
+  const rast=Math.max(0,L.V-S.C),vyn=Math.max(0,L.etf-L.own);
+  const ap=`<b>Ako sa dostanete k peniazom:</b> ${rast>0?'zhodnotenie bytu ('+E(rast)+') je zamknuté':'hodnota bytu je zamknutá'} v byte. Vybrať ho viete len <b>predajom celého bytu</b> (a tým prídete aj o nájom), alebo <b>novým úverom so zabezpečením bytom</b> (refinancovanie), ktorý treba splácať aj s úrokmi. Priebežne vám chodí iba nájom.`;
+  const ae=`<b>Ako sa dostanete k peniazom:</b> kedykoľvek môžete predať len časť. Napríklad vyberiete <b>iba výnos ${E(vyn)}</b> a vložených ${E(L.own)} <b>zostane investovaných</b> a ďalej zarába. Bez úveru, bez predaja všetkého${H>=LEG.casTestETF?', po roku držby bez dane':''}.`;
+  $('cmp').innerHTML=card('Byt na prenájom',pw,pr,L.prop,ap)+card('Investícia do ETF',!pw,ep,L.etf,ae);
 }
 function what(c){
   const by=solve('y',0,30),bg=solve('g',-10,20),bn=solve('N',50,6000);
