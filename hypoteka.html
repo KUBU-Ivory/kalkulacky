@@ -100,6 +100,11 @@ tr.x td{background:color-mix(in srgb,var(--res) 16%,transparent);font-weight:600
 .foot{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;font-size:14px;color:var(--mute)}
 .foot b{color:var(--ink)}
 body.cl .adv-only{display:none}
+.sbar{position:fixed;left:0;right:0;top:0;z-index:20;background:var(--res);color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px;font-size:14px;padding:calc(env(safe-area-inset-top,0px) + 9px) max(5vw,16px,env(safe-area-inset-right,0px)) 9px max(5vw,16px,env(safe-area-inset-left,0px));transform:translateY(-110%);transition:transform .2s;box-shadow:0 2px 8px rgba(6,34,46,.18)}
+.sbar.on{transform:none}
+.sbar b{font:600 18px "Space Grotesk",sans-serif;white-space:nowrap}
+@media(min-width:901px){.sbar{display:none}}
+@media(prefers-reduced-motion:reduce){.sbar{transition:none}}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"out" "in"}.two{grid-template-columns:minmax(0,1fr)}.cmp{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.fig{min-height:280px}.lr{grid-template-columns:max-content minmax(0,1fr)}.lr .v{white-space:normal}.lr .bar{grid-column:1/-1;grid-row:2}th,td{padding:6px 4px;font-size:13px}.hide-s{display:none}}
 @media(prefers-reduced-motion:reduce){.bar div{transition:none}}
@@ -108,6 +113,7 @@ body.cl .adv-only{display:none}
 <body>
 
 
+<div class="sbar" id="sbar" aria-hidden="true"><span id="sb1"></span><span id="sb2"></span></div>
 <div class="band"><div class="wrap">
   <p class="for" id="for" hidden></p>
   <div class="head">
@@ -243,6 +249,7 @@ function render(){
   if(c.be!==null){hero.innerHTML=`Investujte ${E(S.m)} mesačne a hypotéku splatíte o <b>${yrs(c.N-c.be)}</b> skôr.`;
     lead.textContent=`Namiesto ${S.n} ${yWord(S.n)} budete bez dlhu už po ${yrs(c.be)}. Investícia vtedy pokryje celý zostatok a na úrokoch ušetríte ${E(c.sav)}.`}
   else{hero.innerHTML=`S ${E(S.m)} mesačne investícia nestihne splatiť hypotéku skôr.`;lead.textContent='Skúste vyšší mesačný vklad alebo jednorazový vklad na začiatku a sledujte, ako sa doba splácania skráti.'}
+  $('sb1').innerHTML=c.be!==null?'Splatené skôr o <b>'+yrsS(c.N-c.be)+'</b>':'Investícia nestihne splatiť skôr';$('sb2').innerHTML=c.be!==null?'Úroky −<b>'+E(c.sav)+'</b>':'Mesačne <b>'+E(c.out)+'</b>';
   $('k_be').textContent=c.be!==null?yrsS(c.N-c.be):'—';$('k_be2').textContent=c.be!==null?'bez dlhu po '+yrs(c.be):'zvýšte mesačný vklad';
   $('k_sav').textContent=E(c.sav);$('k_sav2').textContent='z celkových '+E(c.intTot);
   $('k_out').textContent=E(c.out);$('k_out2').textContent='splátka '+eur2.format(c.pay)+' + '+E(S.m);
@@ -311,6 +318,7 @@ $('reset').addEventListener('click',()=>{S={...(client?D0:D)};sync();render()});
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('link').value);b.textContent='Skopírované'}catch(e){$('link').select();b.textContent='Označené, stlačte Ctrl+C'}setTimeout(()=>b.textContent='Kopírovať odkaz',2500)});
 window.addEventListener('hashchange',()=>{if(readHash()){client=true}else if(HOSTED){client=!ADV()}document.body.classList.toggle('cl',client);sync();render()});
+const io=new IntersectionObserver(en=>{const e=en[0];$('sbar').classList.toggle('on',!e.isIntersecting&&e.boundingClientRect.top<0)});io.observe(document.querySelector('.kpis'));
 sync();render();
 }
 </script>
