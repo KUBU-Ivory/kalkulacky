@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Kalkulačka splátok úveru</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: poradca ukazuje klientovi
+   IDEA bankový splátkový kalendár, ktorý sa zmení pred očami klienta
+   PICTURE veľká krivka zostatku istiny: pôvodný plán vs. nový, bod splatenia
+   COLOUR ľadové pozadie, tmavý atrament, ružový akcent pre úsporu, zelená = bez poplatku
+   TYPE Space Grotesk + Inter
+   LAYOUT vstupy vľavo, čísla + graf vpravo; na mobile nadpis, graf, vstupy */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0b3242);--ink:light-dark(#06222e,#e3f3f8);--mute:light-dark(#4b6772,#93b4bf);--line:light-dark(#c6dde5,#1d4a5a);--acc:#ff2e7e;--ok:light-dark(#0a8f5a,#3fcf8e);--fix:light-dark(#c98a00,#ffc23d);--base:light-dark(#9fb9c2,#557b88)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(30px,4vw,44px);margin:0 0 6px;font-weight:600}
+h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 14px;font-weight:600}
+.lead{color:var(--mute);margin:0;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:8px;align-items:center;margin-bottom:10px}
+.f label{font-size:14px;line-height:1.3}
+.f small{display:block;color:var(--mute);font-size:13px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.sec{font-weight:600;font-size:15px;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.seg button,.btn{font:500 14px Inter,sans-serif;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:hover,.seg button:hover{border-color:var(--acc)}
+.one{display:grid;grid-template-columns:minmax(0,1fr) 92px 36px;gap:6px;margin-bottom:6px;align-items:center}
+.x{background:none;border:none;color:var(--mute);font-size:22px;cursor:pointer;min-height:40px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
+.kpi .l{font-size:13px;color:var(--mute)}
+.kpi .big{font-size:clamp(24px,2.6vw,32px);font-weight:600;white-space:nowrap}
+.kpi .s{font-size:13px;color:var(--mute)}
+.kpi.hi{background:var(--acc);color:#fff;border-color:var(--acc)}.kpi.hi .l,.kpi.hi .s{color:#ffe3ee}
+.fig{position:relative;height:clamp(300px,40vw,440px);margin-top:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.warn{color:var(--acc);font-weight:600;font-size:14px;margin-top:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-weight:600;text-align:right;padding:8px 8px;border-bottom:2px solid var(--ink);font-size:13px;line-height:1.25;vertical-align:bottom}
+td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.tag.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.tag.no{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.tag.fx{background:color-mix(in srgb,var(--fix) 20%,transparent);color:var(--fix)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.rule{border-left:6px solid var(--ok)}
+.rule.r{border-left-color:var(--acc)}.rule.y{border-left-color:var(--fix)}
+.rule b{display:block;font-family:"Space Grotesk",sans-serif;font-size:20px;line-height:1.2;margin-bottom:4px}
+.rule p{margin:0;font-size:14.5px}.rule .src{color:var(--mute);font-size:13px;margin-top:6px}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+.note{font-size:13px;color:var(--mute)}
+a{color:inherit}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.out{order:-1}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:none;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:500}.f{grid-template-columns:minmax(0,1fr) 120px}}
+</style>
+</head>
+<body>
+
+
+<section class="band"><div class="wrap">
+<h1>Kalkulačka splátok úveru</h1>
+<p class="lead">Pre úver v ktorejkoľvek banke s mesačnou anuitnou splátkou. Zmeňte splátku alebo pridajte mimoriadne splátky a uvidíte, koľko ostáva splatiť na konci každého roka, o koľko sa skráti splácanie a koľko klient ušetrí na úrokoch. Predvyplnené hodnoty sú príklad.</p>
+
+<div class="grid">
+<form class="panel" id="frm" autocomplete="off">
+ <div class="f"><label for="L">Výška úveru (€)</label><input id="L" inputmode="decimal" value="150 000"></div>
+ <div class="f"><label for="r">Úroková sadzba p. a. (%)</label><input id="r" inputmode="decimal" value="3,9"></div>
+ <div class="f"><label for="Y">Splatnosť (roky)</label><input id="Y" inputmode="numeric" value="30"></div>
+ <div class="f"><label for="S">Mesiac 1. splátky<small>pre dátumy a kalendárne roky</small></label><input id="S" type="month" value="2027-01"></div>
+ <div class="f"><label for="FX">Fixácia (roky)<small>0 = bez fixácie / variabilná</small></label><input id="FX" inputmode="numeric" value="5"></div>
+ <div class="f"><label for="R2">Sadzba po fixácii (%)<small>prázdne = rovnaká</small></label><input id="R2" inputmode="decimal" value=""></div>
+
+ <div class="sec">Vyššia mesačná splátka</div>
+ <div class="f"><label for="PC">Nová splátka (€)<small>prázdne = bežná anuitná</small></label><input id="PC" inputmode="decimal" value=""></div>
+ <div class="f"><label for="PF">Platí od splátky č.</label><input id="PF" inputmode="numeric" value="1"></div>
+
+ <div class="sec">Mimoriadne splátky</div>
+ <div class="f"><label for="ME">Každý mesiac navyše (€)<small>od 1. splátky</small></label><input id="ME" inputmode="decimal" value="100"></div>
+ <div class="f"><label for="MF">Od splátky č.</label><input id="MF" inputmode="numeric" value="1"></div>
+ <button type="button" class="btn" id="maxfree" style="width:100%;margin-bottom:12px">Nastaviť maximum bez poplatku (30 % ročne ÷ 12)</button>
+ <div style="font-size:14px;margin-bottom:6px">Jednorazové: suma (€) a pri splátke č.</div>
+ <div id="ones"></div>
+ <button type="button" class="btn" id="add" style="width:100%">+ Pridať jednorazovú splátku</button>
+ <div style="font-size:14px;margin:14px 0 6px">Po mimoriadnej splátke</div>
+ <div class="seg" id="mode"><button type="button" data-m="short" aria-pressed="true">Skrátiť dobu</button><button type="button" data-m="lower" aria-pressed="false">Znížiť splátku</button></div>
+ <div class="f"><label for="LB">Limit 30 % počítať z</label><select id="LB"><option value="loan">poskytnutej sumy</option><option value="bal">zostatku k začiatku roka</option></select></div>
+ <button type="button" class="btn" id="reset" style="width:100%">Vymazať zmeny (len pôvodný plán)</button>
+</form>
+
+<div class="out">
+ <div class="kpis" id="kpis"></div>
+ <div class="panel" style="margin-top:12px">
+  <div style="font-weight:600" id="ctitle">Zostatok istiny</div>
+  <div class="fig" id="fig"><svg id="svg"></svg></div>
+  <div class="legend"><span><i style="background:var(--base)"></i>pôvodný plán</span><span><i style="background:var(--ink)"></i>so zmenami</span><span><i style="background:var(--fix)"></i>koniec fixácie</span></div>
+  <div id="warn" class="warn"></div>
+ </div>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 id="ytitle">Koľko ostáva splatiť na konci každého roka</h2>
+<div class="panel scroll"><table class="stack" id="ytab"></table></div>
+<p class="note" id="ynote"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Mimoriadne splátky hypotéky bez poplatku</h2>
+<p class="lead" style="margin-bottom:14px">Pravidlá platia pre úvery na bývanie (hypotéky) podľa § 18 zákona č. 90/2016 Z. z., znenie overené na slov-lex.sk 3. 12. 2026.</p>
+<div class="rules">
+ <div class="panel rule"><b>Raz mesačne, spolu do 30 % istiny ročne</b><p>Mimoriadne splátky do 30 % istiny za kalendárny rok sú bez akéhokoľvek poplatku. Platiť sa môže každý kalendárny mesiac raz.</p><div class="src">§ 18 ods. 2</div></div>
+ <div class="panel rule y"><b>Koniec fixácie: akákoľvek suma</b><p>Pri skončení fixácie sa dá bez poplatku splatiť ľubovoľná časť alebo celý úver. Banka musí koniec fixácie oznámiť najneskôr 2 mesiace vopred. Ak banka vyžaduje žiadosť, treba ju podať najneskôr mesiac pred koncom fixácie.</p><div class="src">§ 18 ods. 6 a 7</div></div>
+ <div class="panel rule y"><b>Variabilná sadzba</b><p>Pri zmene sadzby je predčasné splatenie bez poplatku. Ak sa variabilná sadzba za predchádzajúci kalendárny rok nezmenila, klient môže raz ročne splatiť ľubovoľnú sumu bez poplatku.</p><div class="src">§ 18 ods. 6 a 9</div></div>
+ <div class="panel rule r"><b>Nad 30 %: najviac 1 %</b><p>Nad limitom smie banka účtovať len skutočné náklady, najviac 1 % z predčasne splatenej sumy nad limit. Pokuty a sankcie sú zakázané. Príklad: 5 000 € nad limit = max. 50 €.</p><div class="src">§ 18 ods. 1 a 3</div></div>
+ <div class="panel rule r"><b>Fixácia na celú dobu splatnosti</b><p>Výnimky pre koniec fixácie a variabilnú sadzbu neplatia. Ostáva bezplatný limit 30 % ročne.</p><div class="src">§ 18 ods. 10</div></div>
+ <div class="panel rule"><b>Skrátiť dobu alebo znížiť splátku</b><p>Väčšina bánk dáva po mimoriadnej splátke na výber. Skrátenie doby ušetrí na úrokoch viac, zníženie splátky uľaví mesačnému rozpočtu. Kalkulačka ukáže obe možnosti.</p><div class="src">prax bánk, overiť v zmluve</div></div>
+</div>
+<p class="note" style="margin-top:12px">Tip pre klienta: ak banka nechce zvýšiť pravidelnú splátku bez dodatku, rovnaký efekt má mimoriadna splátka posielaná každý mesiac, bezplatne do 30 % ročne. Tatra banka vo svojom príklade (10/2026) počíta 30 % z poskytnutej sumy úveru: pri 150 000 € je to 45 000 € ročne. Zákon výslovne nehovorí, či z poskytnutej sumy alebo zo zostatku, preto si kalkulačka vie prepnúť aj opatrnejší výpočet zo zostatku.</p>
+
+<details class="panel" style="margin-top:14px"><summary>Ako zadať mimoriadnu splátku v jednotlivých bankách</summary>
+<div class="scroll"><table class="stack" style="margin-top:8px"><thead><tr><th>Banka</th><th style="text-align:left">Postup podľa dostupných zdrojov</th><th>Zdroj</th></tr></thead><tbody>
+<tr><td data-l="Banka">Tatra banka</td><td data-l="Postup" style="text-align:left;white-space:normal">Žiadosť v pobočke alebo na diaľku cez DIALOG Live, banka v dohodnutý deň stiahne sumu z bežného účtu.</td><td data-l="Zdroj">tatrabanka.sk, 22. 10. 2026</td></tr>
+<tr><td data-l="Banka">Slovenská sporiteľňa</td><td data-l="Postup" style="text-align:left;white-space:normal">Mimoriadna splátka v George (internet banking, aplikácia); uvádzané min. 50 €, max. trojnásobok bežnej splátky.</td><td data-l="Zdroj">finsider.sk, 9/2023</td></tr>
+<tr><td data-l="Banka">VÚB</td><td data-l="Postup" style="text-align:left;white-space:normal">Žiadosť v pobočke, klient si volí zachovanie alebo zníženie splátky.</td><td data-l="Zdroj">finsider.sk, 9/2023</td></tr>
+<tr><td data-l="Banka">UniCredit Bank</td><td data-l="Postup" style="text-align:left;white-space:normal">Písomná žiadosť s dátumom (pobočka, pošta alebo e-mail z dohodnutej adresy).</td><td data-l="Zdroj">finsider.sk, 9/2023</td></tr>
+<tr><td data-l="Banka">ČSOB, Prima, 365.bank, mBank</td><td data-l="Postup" style="text-align:left;white-space:normal">Verejne dostupný postup som nenašiel. Zákonné pravidlá vyššie platia rovnako, postup overiť v zmluve alebo v banke.</td><td data-l="Zdroj">-</td></tr>
+</tbody></table></div></details>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<details class="panel"><summary>Celý splátkový kalendár (mesiac po mesiaci)</summary><div class="scroll"><table id="mtab"></table></div></details>
+<p class="note" style="margin-top:12px">Výpočet: anuitná splátka, úrok mesačne = zostatok × sadzba ÷ 12, rovnako ako splátkový plán VÚB. Banky, ktoré úročia podľa skutočného počtu dní, sa môžu líšiť o centy. Poplatky za vedenie úveru ani poistenie nie sú zahrnuté. Pri zmene sadzby po fixácii sa splátka prepočíta na zvyšok doby. Pravidlá bez poplatku platia pre hypotéky; spotrebné úvery sa riadia iným zákonom. Kalkulácia je informatívna.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const num=v=>{const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:NaN};
+const eur=(x,d=0)=>(isFinite(x)?x:0).toLocaleString('sk-SK',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
+const eur2=x=>eur(x,2);
+const pmt=(i,n,B)=>n<=0?B:(i===0?B/n:B*i/(1-Math.pow(1+i,-n)));
+const nper=(i,P,B)=>{if(B<=0)return 0;if(i===0)return Math.ceil(B/P);const q=1-i*B/P;return q<=0?Infinity:Math.ceil(-Math.log(q)/Math.log(1+i)-1e-9)};
+const yrs=m=>{m=Math.round(m);const y=Math.floor(m/12),k=m%12;return (y?y+' r. ':'')+(k||!y?k+' m.':'').trim()};
+let mode='short';
+let ones=[{a:10000,n:36}];
+try{const s=JSON.parse(localStorage.getItem('kalk-splatky')||'null');if(s){for(const k in s.f)if($(k))$(k).value=s.f[k];ones=s.ones||ones;mode=s.mode||mode}}catch(e){}
+const FIELDS=['L','r','Y','S','FX','R2','PC','PF','ME','MF','LB'];
+function renderOnes(){$('ones').innerHTML=ones.map((o,k)=>`<div class="one"><input aria-label="Suma" inputmode="decimal" data-k="${k}" data-f="a" value="${o.a}"><input aria-label="Pri splátke č." inputmode="numeric" data-k="${k}" data-f="n" value="${o.n}"><button type="button" class="x" data-del="${k}" aria-label="Odstrániť">×</button></div>`).join('')}
+function inp(){
+ const g=id=>num($(id).value);
+ const S=$('S').value;let sd=null;if(/^\d{4}-\d{2}$/.test(S)){const [y,m]=S.split('-').map(Number);sd={y,m}}
+ return {L:g('L'),r:g('r')/100,Y:Math.round(g('Y')),sd,FX:Math.max(0,Math.round(g('FX')||0)),R2:isFinite(g('R2'))?g('R2')/100:NaN,PC:g('PC'),PF:Math.max(1,Math.round(g('PF')||1)),ME:g('ME'),MF:Math.max(1,Math.round(g('MF')||1)),LB:$('LB').value,ones:ones.map(o=>({a:num(o.a),n:Math.round(num(o.n))})).filter(o=>o.a>0&&o.n>0)};
+}
+function sim(o,ch,md){
+ const N=o.Y*12,fixM=o.FX>0&&o.FX*12<N?o.FX*12:0;let B=o.L,r=o.r,P=pmt(r/12,N,B),rows=[],stuck=false;
+ for(let n=1;B>0.005;n++){
+  if(n>1200){stuck=true;break}
+  if(fixM&&n===fixM+1&&isFinite(o.R2)){const rem=nper(r/12,P,B);r=o.R2;P=pmt(r/12,isFinite(rem)?rem:N-n+1,B)}
+  const i=B*r/12;let base=(ch&&o.PC>0&&n>=o.PF)?o.PC:P;
+  if(base<=i+1e-9&&B>1){stuck=true;break}
+  const pay=Math.min(base,B+i),pr=pay-i;const B0=B;B-=pr;
+  let ex=0;if(ch){if(o.ME>0&&n>=o.MF)ex+=o.ME;for(const q of o.ones)if(q.n===n)ex+=q.a}
+  ex=Math.min(ex,Math.max(B,0));B-=ex;if(B<0.005)B=0;
+  if(ex>0&&md==='lower'){const end=N-n;P=end>0?pmt(r/12,end,B):B}
+  rows.push({n,B0,i,pr,pay,ex,B,r,fix:fixM&&n===fixM});
+ }
+ return {rows,stuck,P0:pmt(o.r/12,N,o.L),fixM,N};
+}
+const dateOf=(o,n)=>{if(!o.sd)return null;const t=o.sd.m-1+n-1;return {y:o.sd.y+Math.floor(t/12),m:t%12+1}};
+const dstr=d=>d?String(d.m).padStart(2,'0')+'/'+d.y:'';
+function calc(){
+ const o=inp();
+ try{const f={};FIELDS.forEach(k=>f[k]=$(k).value);localStorage.setItem('kalk-splatky',JSON.stringify({f,ones,mode}))}catch(e){}
+ if(!(o.L>0)||!(o.r>=0)||!(o.Y>0&&o.Y<=50)){$('kpis').innerHTML='<div class="panel">Zadajte výšku úveru, sadzbu a splatnosť (1 až 50 rokov).</div>';return}
+ const b=sim(o,false,mode),s=sim(o,true,mode),alt=sim(o,true,mode==='short'?'lower':'short');
+ const sum=(a,k)=>a.reduce((t,x)=>t+x[k],0);
+ const Ib=sum(b.rows,'i'),Is=sum(s.rows,'i'),Ia=sum(alt.rows,'i'),nb=b.rows.length,ns=s.rows.length;
+ const hasEx=s.rows.some(x=>x.ex>0),lastP=s.rows.length?s.rows[s.rows.length-1]:null;
+ const curPay=(o.PC>0)?o.PC:(mode==='lower'&&hasEx?(s.rows.find((x,k)=>k>0&&s.rows[k-1].ex>0&&x.n===Math.max(...s.rows.filter(z=>z.ex>0).map(z=>z.n))+1)||{pay:b.P0}).pay:b.P0);
+ const endD=dateOf(o,ns),endB=dateOf(o,nb);
+ $('kpis').innerHTML=[
+  `<div class="panel kpi"><div class="l">Mesačná splátka</div><div class="big">${eur2(o.PC>0?o.PC:b.P0)}</div><div class="s">${o.PC>0?'pôvodne '+eur2(b.P0)+', od splátky č. '+o.PF:(mode==='lower'&&hasEx?'po mimoriadnej klesne na '+eur2(curPay):'anuitná splátka')}</div></div>`,
+  `<div class="panel kpi"><div class="l">Doba splácania</div><div class="big">${yrs(ns)}</div><div class="s">${ns<nb?'o '+yrs(nb-ns)+' kratšie':'pôvodne '+yrs(nb)}${endD?', posledná '+dstr(endD):''}</div></div>`,
+  `<div class="panel kpi"><div class="l">Úroky spolu</div><div class="big">${eur(Is)}</div><div class="s">pôvodne ${eur(Ib)}</div></div>`,
+  `<div class="panel kpi hi"><div class="l">Úspora na úrokoch</div><div class="big">${eur(Ib-Is)}</div><div class="s">${hasEx?(mode==='short'?'pri znížení splátky by bola '+eur(Ib-Ia):'pri skrátení doby by bola '+eur(Ib-Ia)):'oproti pôvodnému plánu'}</div></div>`].join('');
+ let w='';if(s.stuck)w='Splátka nepokrýva úroky, úver by sa nikdy nesplatil.';else if(ns>nb)w='Nová splátka je nižšia ako anuitná, úver sa predĺži.';
+ // yearly
+ const key=(x)=>o.sd?dateOf(o,x.n).y:Math.ceil(x.n/12);
+ const ys=[...new Set(b.rows.concat(s.rows).map(key))];
+ const fixYearKey=s.fixM?key({n:s.fixM}):null;
+ let over=0;
+ const yr=ys.map(k=>{
+  const bs=b.rows.filter(x=>key(x)===k),ss=s.rows.filter(x=>key(x)===k);
+  const bEnd=bs.length?bs[bs.length-1].B:0,sEnd=ss.length?ss[ss.length-1].B:0;
+  const free=ss.filter(x=>s.fixM&&x.n===s.fixM).reduce((t,x)=>t+x.ex,0);
+  const ex=sum(ss,'ex'),cnt=ex-free;
+  const lim=0.3*(o.LB==='loan'?o.L:(ss.length?ss[0].B0:0));
+  const exc=Math.max(0,cnt-lim);if(exc>0)over++;
+  return {k,bEnd,sEnd,i:sum(ss,'i'),pr:sum(ss,'pr'),ex,lim,exc,free,last:ss.length?ss[ss.length-1].n:null};
+ });
+ $('ytitle').textContent='Koľko ostáva splatiť na konci každého '+(o.sd?'kalendárneho roka':'roka splácania');
+ $('ytab').innerHTML='<thead><tr><th>'+(o.sd?'Rok':'Rok spl.')+'</th><th>Zostatok pôvodne</th><th>Zostatok so zmenami</th><th>Úroky v roku</th><th>Istina v roku</th><th>Mimoriadne</th><th>Bez poplatku do</th><th>Stav</th></tr></thead><tbody>'+
+ yr.map(y=>`<tr><td data-l="Rok"><b>${y.k}</b></td><td data-l="Zostatok pôvodne">${eur(y.bEnd)}</td><td data-l="Zostatok so zmenami"><b>${eur(y.sEnd)}</b></td><td data-l="Úroky v roku">${eur(y.i)}</td><td data-l="Istina v roku">${eur(y.pr)}</td><td data-l="Mimoriadne">${y.ex?eur(y.ex):'-'}</td><td data-l="Bez poplatku do">${y.last?eur(y.lim):'-'}</td><td data-l="Stav">${!y.ex?'':y.exc>0?`<span class="tag no">nad limit ${eur(y.exc)}, poplatok max ${eur2(y.exc*0.01)}</span>`:(y.free&&y.ex>y.lim?'<span class="tag fx">koniec fixácie, bez poplatku</span>':'<span class="tag ok">bez poplatku</span>')}</td></tr>`).join('')+'</tbody>';
+ $('ynote').textContent=(o.sd?'Prvý a posledný rok môžu byť neúplné. ':'Zadajte mesiac 1. splátky, aby sa limit 30 % kontroloval po kalendárnych rokoch ako v zákone. ')+(s.fixM?'Mimoriadna splátka spolu so splátkou č. '+s.fixM+' (koniec fixácie) sa do limitu nepočíta, môže byť ľubovoľne vysoká.':'');
+ if(over)w+=(w?' ':'')+'V '+over+(over===1?' roku':' rokoch')+' prekračujú mimoriadne splátky bezplatný limit 30 %.';
+ $('warn').textContent=w;
+ // monthly
+ $('mtab').innerHTML='<thead><tr><th>Č.</th><th>Dátum</th><th>Splátka</th><th>Úrok</th><th>Istina</th><th>Mimoriadna</th><th>Zostatok</th></tr></thead><tbody>'+s.rows.map(x=>`<tr><td>${x.n}</td><td>${dstr(dateOf(o,x.n))}</td><td>${eur2(x.pay)}</td><td>${eur2(x.i)}</td><td>${eur2(x.pr)}</td><td>${x.ex?eur2(x.ex):'-'}</td><td>${eur2(x.B)}</td></tr>`).join('')+'</tbody>';
+ draw.data={o,b,s};draw();
+}
+function draw(){
+ const d=draw.data;if(!d)return;const {o,b,s}=d;const sv=$('svg'),W=$('fig').clientWidth,H=$('fig').clientHeight;
+ const m={l:58,r:16,t:16,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;const nmax=Math.max(b.rows.length,s.rows.length,1);
+ const X=n=>m.l+n/nmax*iw,Yp=v=>m.t+ih-(v/o.L)*ih;
+ const path=rows=>'M'+X(0)+','+Yp(o.L)+rows.map(x=>'L'+X(x.n).toFixed(1)+','+Yp(x.B).toFixed(1)).join('');
+ const step=[1,2,5,10,25,50,100,200,500].map(x=>x*1000).find(st=>o.L/st<=5)||o.L/4;
+ let g='';for(let v=0;v<=o.L+1;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Yp(v)}" y2="${Yp(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Yp(v)+4}" text-anchor="end">${v>=1000?Math.round(v/1000)+' tis.':v}</text>`;
+ const ystep=nmax/12>24?(W<520?10:5):(W<520?5:(nmax/12>12?2:1));
+ for(let y=0;y*12<=nmax;y+=ystep){const lab=o.sd?(o.sd.y+y):y;g+=`<text x="${X(y*12)}" y="${H-8}" text-anchor="middle">${lab}</text>`}
+ if(s.fixM)g+=`<line x1="${X(s.fixM)}" x2="${X(s.fixM)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--fix)" stroke-width="2" stroke-dasharray="5 4"/>`;
+ const area=path(s.rows)+`L${X(s.rows.length)},${Yp(0)}L${X(0)},${Yp(0)}Z`;
+ g+=`<path d="${area}" fill="color-mix(in srgb,var(--ink) 10%,transparent)"/><path d="${path(b.rows)}" fill="none" stroke="var(--base)" stroke-width="2.5" stroke-dasharray="6 4"/><path d="${path(s.rows)}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+ const ns=s.rows.length,nb=b.rows.length;
+ if(ns<nb){const x=X(ns);g+=`<circle cx="${x}" cy="${Yp(0)}" r="6" fill="var(--acc)"/><text x="${Math.min(x,W-m.r-150)}" y="${Yp(0)-14}" style="fill:var(--acc);font-weight:600">splatené o ${yrs(nb-ns)} skôr</text>`}
+ sv.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe($('fig'));
+renderOnes();
+document.querySelectorAll('#mode button').forEach(bt=>bt.setAttribute('aria-pressed',bt.dataset.m===mode));
+$('frm').addEventListener('input',e=>{const t=e.target;if(t.dataset.k!==undefined){ones[+t.dataset.k][t.dataset.f]=t.value}calc()});
+$('frm').addEventListener('submit',e=>e.preventDefault());
+$('ones').addEventListener('click',e=>{const k=e.target.dataset.del;if(k!==undefined){ones.splice(+k,1);renderOnes();calc()}});
+$('add').onclick=()=>{ones.push({a:5000,n:12});renderOnes();calc()};
+$('mode').onclick=e=>{const m=e.target.dataset.m;if(!m)return;mode=m;document.querySelectorAll('#mode button').forEach(bt=>bt.setAttribute('aria-pressed',bt.dataset.m===mode));calc()};
+$('maxfree').onclick=()=>{const L=num($('L').value);if(L>0){$('ME').value=String(Math.floor(L*0.3/12)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');$('MF').value=1;ones=[];renderOnes();$('LB').value='loan';calc()}};
+$('reset').onclick=()=>{$('PC').value='';$('ME').value='';ones=[];renderOnes();calc()};
+calc();
+}
+</script>
+
+</body>
+</html>
