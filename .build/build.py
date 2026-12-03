@@ -1,3 +1,4 @@
+import re
 import os,sys
 SRC='/mnt/project-files/kalkulacky/'
 OUT=sys.argv[1]
@@ -14,7 +15,7 @@ FOOT=(
  '<p style="margin:10px 0 0;font-size:13px;opacity:.75;max-width:70em">© 2026 Mgr. Ivor Kundrik. Všetky práva vyhradené. '
  'Kalkulačky vrátane textov, grafickej úpravy a výpočtových postupov sú autorským dielom chráneným zákonom č. 185/2015 Z. z. (Autorský zákon). '
  'Kopírovanie, úprava, šírenie alebo iné použitie bez predchádzajúceho písomného súhlasu autora je zakázané. '
- 'Výpočty sú orientačné a nie sú ponukou ani investičným odporúčaním.</p>'
+ 'Výpočty sú orientačné a nie sú ponukou ani investičným odporúčaním. Stránka meria len anonymnú návštevnosť bez cookies.</p>'
  '</footer>')
 OLD_SIG='<span>Pripravil: <b>Mgr. Ivor Kundrik</b>, Financial Advisor</span>'
 def addfoot(s):
@@ -41,14 +42,52 @@ def addbar(s,name):
     css=open(os.path.join(_D,'kbar.css')).read()
     i=s.rfind('</body>')
     return s[:i]+'<style>'+css+'</style><script>'+js+'</script>\n'+s[i:]
+
+# Tlacidlo Chcem konzultaciu (cta.js/cta.css): mailto s hodnotami a vysledkom
+RES={'hypoteka.html':['#sb1','#sb2']}
+for _k,_v in BAR.items(): RES[_k]=_v['items']
+RES['investicie.html']=['#resTitle']+RES['investicie.html']
+SKIP={'max-hypoteka.html':'[aria-labelledby="h-hk"]'}
+def addcta(s,name):
+    if name not in RES or 'class=\'kcta\'' in s or "className='kcta'" in s: return s
+    js=open(os.path.join(_D,'cta.js')).read().replace('CFG',_json.dumps({'res':RES[name],'skip':SKIP.get(name)},ensure_ascii=False))
+    css=open(os.path.join(_D,'cta.css')).read()
+    i=s.rfind('</body>')
+    return s[:i]+'<style>'+css+'</style><script>'+js+'</script>\n'+s[i:]
+
+# Nahlad pri zdielani (Open Graph) + anonymna statistika GoatCounter (bez cookies)
+SITE='https://kubu-ivory.github.io/kalkulacky/'
+OGD={'index.html':'Hypotéka, investície, byt na prenájom aj dôchodok. Prepočítajte si to a výsledok vám rád vysvetlím.',
+ 'nehnutelnost-vs-etf.html':'Kúpiť byt na prenájom s hypotékou, alebo rovnaké peniaze investovať do ETF? Porovnanie majetku po rokoch.',
+ 'hypoteka.html':'O koľko rokov skôr budete bez dlhu, keď popri hypotéke pravidelne investujete.',
+ 'max-hypoteka.html':'Koľko vám banka môže požičať podľa príjmu a limitov NBS.',
+ 'splatky.html':'Splátkový plán, mimoriadne splátky a čo sa zmení po konci fixácie.',
+ 'nehnutelnost.html':'Oplatí sa kúpa bytu na prenájom? Výnos, cashflow a vývoj v čase.',
+ 'investicie.html':'Kam sa môže dostať pravidelná investícia podľa rizikového profilu.',
+ 'dochodok.html':'Koľko dostanete od štátu, z II. a III. piliera a koľko vám chýba do želaného príjmu.'}
+GC='<script data-goatcounter="https://kundrik-kalkulacky.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+import html as _html
+def addhead(s,name):
+    if 'og:image' in s: return s
+    m=re.search(r'<title>(.*?)</title>',s,re.S);t=(m.group(1).strip() if m else 'Finančné kalkulačky')
+    d=OGD.get(name,'')
+    e=lambda x:_html.escape(x,quote=True)
+    tags=('<meta property="og:type" content="website"><meta property="og:locale" content="sk_SK">'
+      '<meta property="og:site_name" content="Finančné kalkulačky | Mgr. Ivor Kundrik">'
+      '<meta property="og:title" content="'+e(t)+'"><meta property="og:description" content="'+e(d)+'">'
+      '<meta property="og:url" content="'+SITE+('' if name=='index.html' else name)+'">'
+      '<meta property="og:image" content="'+SITE+'og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+      '<meta name="twitter:card" content="summary_large_image">'+GC)
+    i=s.find('</head>')
+    return s[:i]+tags+'\n'+s[i:]
 def wrap(s):
     i=s.index('</style>')+len('</style>')
     return HEAD+s[:i]+'\n</head>\n<body>\n'+s[i:]+'\n</body>\n</html>\n'
 for a,b in M.items():
-    open(os.path.join(OUT,b),'w').write(addbar(addfoot(wrap(open(SRC+a).read())),b))
+    open(os.path.join(OUT,b),'w').write(addhead(addcta(addbar(addfoot(wrap(open(SRC+a).read())),b),b),b))
 FULL={'Kalkulacka_investicna_mapa.html':'investicie.html','Kalkulacka_max_hypoteka.html':'max-hypoteka.html','Kalkulacka_vynos_nehnutelnosti.html':'nehnutelnost.html'}
 # FULL = uz kompletne HTML dokumenty (stiahnute artifacty), kopiruju sa bez obalenia
 for a,b in FULL.items():
-    open(os.path.join(OUT,b),'w').write(addbar(addfoot(open(SRC+a).read()),b))
-open(os.path.join(OUT,'index.html'),'w').write(addfoot(wrap(open(os.path.join(os.path.dirname(__file__),'index_src.html')).read())))
+    open(os.path.join(OUT,b),'w').write(addhead(addcta(addbar(addfoot(open(SRC+a).read()),b),b),b))
+open(os.path.join(OUT,'index.html'),'w').write(addhead(addfoot(wrap(open(os.path.join(os.path.dirname(__file__),'index_src.html')).read())),'index.html'))
 print(sorted(os.listdir(OUT)))
