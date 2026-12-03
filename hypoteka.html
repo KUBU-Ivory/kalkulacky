@@ -14,10 +14,10 @@
 /* VOICE work: poradca posiela klientovi návrh emailom, má ho presvedčiť investovať
    IDEA graf z finančných novín: dlh klesá, investícia rastie, v bode kde sa pretnú je klient bez dlhu
    PICTURE dve plochy (zostatok úveru a investícia) s vyznačeným dňom splatenia
-   COLOUR ľadové pozadie, atrament #06222e pre úver, ružová #ff2e7e pre investíciu a úsporu
+   COLOUR biela + tmavomodrá #0b2a5b (Ivor: modrá, biela, červená), červená #d22630 dlh, modrá #1d5fbf investícia
    TYPE Space Grotesk na nadpisy a čísla + Inter na text
    LAYOUT laptop: veľká správa hore, vstupy vľavo, čísla a graf vpravo; mobil: správa, čísla, graf, vstupy */
-:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c3141);--ink:light-dark(#06222e,#e3f3f9);--mute:light-dark(#4a6773,#9dbcc8);--line:light-dark(#c3dde6,#1d4a5c);--loan:light-dark(#06222e,#8fd3ee);--res:#ff2e7e;--resink:light-dark(#d81b63,#ff5c9a);--soft:light-dark(#eef8fb,#0a2a38)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0a1730);--panel:light-dark(#ffffff,#11224a);--ink:light-dark(#0b2a5b,#e8eef8);--mute:light-dark(#51627e,#9fb0cc);--line:light-dark(#d6deea,#24386a);--loan:light-dark(#d22630,#ff6b70);--res:#1d5fbf;--resink:light-dark(#1d5fbf,#6ea2ff);--soft:light-dark(#eef3fa,#0e1d3d)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -100,7 +100,7 @@ tr.x td{background:color-mix(in srgb,var(--res) 16%,transparent);font-weight:600
 .foot{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;font-size:14px;color:var(--mute)}
 .foot b{color:var(--ink)}
 body.cl .adv-only{display:none}
-.sbar{position:fixed;left:0;right:0;top:0;z-index:20;background:var(--res);color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px;font-size:14px;padding:calc(env(safe-area-inset-top,0px) + 9px) max(5vw,16px,env(safe-area-inset-right,0px)) 9px max(5vw,16px,env(safe-area-inset-left,0px));transform:translateY(-110%);transition:transform .2s;box-shadow:0 2px 8px rgba(6,34,46,.18)}
+.sbar{position:fixed;left:0;right:0;top:0;z-index:20;background:var(--res);color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px;font-size:14px;padding:calc(env(safe-area-inset-top,0px) + 9px) max(5vw,16px,env(safe-area-inset-right,0px)) 9px max(5vw,16px,env(safe-area-inset-left,0px));transform:translateY(-110%);transition:transform .2s;box-shadow:0 2px 8px rgba(11,42,91,.2)}
 .sbar.on{transform:none}
 .sbar b{font:600 18px "Space Grotesk",sans-serif;white-space:nowrap}
 @media(min-width:901px){.sbar{display:none}}

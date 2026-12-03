@@ -6,9 +6,9 @@
 <style>
 /* Layout: control column on the left, charts on the right; stacks to one column on phones. Risk colors follow the OVB profile scale FIX → SAT. */
 :root{
-  --bg:#f3f5f9; --surface:#ffffff; --fg:#14213a; --muted:#5b6780; --line:#dde2ec; --navy:#0f2a5c; --accent:#1f5fd1;
+  --bg:#f3f5f9; --surface:#ffffff; --fg:#0b2a5b; --muted:#5b6780; --line:#dde2ec; --navy:#0b2a5b; --accent:#1d5fbf;
   --band:rgba(31,95,209,.14); --dep:#8a94a8;
-  --c-fix:#7d8aa5; --c-5:#22a7de; --c-6:#e6c449; --c-7:#f0a91c; --c-9:#8cc63f; --c-10:#4e9a1c; --c-sat:#cc0a6a;
+  --c-fix:#7d8aa5; --c-5:#22a7de; --c-6:#e6c449; --c-7:#f0a91c; --c-9:#8cc63f; --c-10:#4e9a1c; --c-sat:#d22630;
   --ff-d:"Sora",system-ui,sans-serif; --ff-b:"Inter",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -265,7 +265,7 @@ let rt; addEventListener("resize",()=>{clearTimeout(rt); rt=setTimeout(render,12
 </script>
 
 <footer style="max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 36px;font-size:14px;line-height:1.55;border-top:1px solid rgba(127,127,127,.3)"><div style="display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline"><span><b>Mgr. Ivor Kundrik</b>, Financial Advisor</span><span>Mobil: <a href="tel:+421908844237" style="color:inherit">+421 908 844 237</a></span><span>Email: <a href="mailto:kundrikivor@ovbmail.eu" style="color:inherit">kundrikivor@ovbmail.eu</a></span></div><p style="margin:10px 0 0;font-size:13px;opacity:.75;max-width:70em">© 2026 Mgr. Ivor Kundrik. Všetky práva vyhradené. Kalkulačky vrátane textov, grafickej úpravy a výpočtových postupov sú autorským dielom chráneným zákonom č. 185/2015 Z. z. (Autorský zákon). Kopírovanie, úprava, šírenie alebo iné použitie bez predchádzajúceho písomného súhlasu autora je zakázané. Výpočty sú orientačné a nie sú ponukou ani investičným odporúčaním.</p></footer>
-<style>.kbar{position:fixed;left:0;right:0;top:0;z-index:2147483000;background:#06222e;color:#fff;font-family:inherit;font-size:14px;line-height:1.3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px;padding:calc(env(safe-area-inset-top,0px) + 9px) max(5vw,16px) 9px;transform:translateY(-110%);transition:transform .2s;box-shadow:0 2px 8px rgba(0,0,0,.2)}.kbar.on{transform:none}.kbar b{font-size:17px;font-weight:700;white-space:nowrap}@media(min-width:901px){.kbar{display:none}}@media(prefers-reduced-motion:reduce){.kbar{transition:none}}
+<style>.kbar{position:fixed;left:0;right:0;top:0;z-index:2147483000;background:#0b2a5b;color:#fff;font-family:inherit;font-size:14px;line-height:1.3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px;padding:calc(env(safe-area-inset-top,0px) + 9px) max(5vw,16px) 9px;transform:translateY(-110%);transition:transform .2s;box-shadow:0 2px 8px rgba(0,0,0,.2)}.kbar.on{transform:none}.kbar b{font-size:17px;font-weight:700;white-space:nowrap}@media(min-width:901px){.kbar{display:none}}@media(prefers-reduced-motion:reduce){.kbar{transition:none}}
 </style><script>(function(C){function go(){var a=document.querySelector(C.anchor);if(!a)return;var bar=document.createElement('div');bar.className='kbar';bar.setAttribute('aria-hidden','true');document.body.appendChild(bar);
 function t(q){if(q.charAt(0)==='=')return q.slice(1);var e=document.querySelector(q);return e?e.textContent.replace(/\s+/g,' ').trim():''}
 var last='';function upd(){var h=C.items.map(function(i){return t(i[0])+'|'+t(i[1])}).join('#');if(h===last)return;last=h;bar.textContent='';C.items.forEach(function(i){var v=t(i[1]);if(!v)return;var s=document.createElement('span');s.textContent=t(i[0])+' ';var b=document.createElement('b');b.textContent=v;s.appendChild(b);bar.appendChild(s)})}
