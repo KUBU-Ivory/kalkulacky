@@ -1,0 +1,267 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Investičná mapa portfólií</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: control column on the left, charts on the right; stacks to one column on phones. Risk colors follow the OVB profile scale FIX → SAT. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --fg:#14213a; --muted:#5b6780; --line:#dde2ec; --navy:#0f2a5c; --accent:#1f5fd1;
+  --band:rgba(31,95,209,.14); --dep:#8a94a8;
+  --c-fix:#7d8aa5; --c-5:#22a7de; --c-6:#e6c449; --c-7:#f0a91c; --c-9:#8cc63f; --c-10:#4e9a1c; --c-sat:#cc0a6a;
+  --ff-d:"Sora",system-ui,sans-serif; --ff-b:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1426; --surface:#131e36; --fg:#e7ecf6; --muted:#9aa6bf; --line:#26324d; --navy:#c9d6f2; --accent:#6aa0ff;
+  --band:rgba(106,160,255,.18); --dep:#7c879e; --c-fix:#9aa6bf; --c-10:#6cbd34; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1426; --surface:#131e36; --fg:#e7ecf6; --muted:#9aa6bf; --line:#26324d; --navy:#c9d6f2; --accent:#6aa0ff;
+  --band:rgba(106,160,255,.18); --dep:#7c879e; --c-fix:#9aa6bf; --c-10:#6cbd34; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--ff-b);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--ff-d);text-wrap:balance;margin:0;color:var(--navy)}
+h1{font-size:clamp(24px,3.4vw,34px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:600}
+.lead{color:var(--muted);max-width:68ch;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;margin-top:24px;align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:8px}
+.profiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pbtn{border:2px solid transparent;border-radius:10px;padding:8px 4px;font:600 15px var(--ff-d);color:#fff;cursor:pointer;line-height:1.1}
+.pbtn small{display:block;font:500 10px var(--ff-b);opacity:.92;margin-top:3px}
+.pbtn[aria-pressed="true"]{border-color:var(--fg);box-shadow:0 0 0 2px var(--surface) inset}
+.pbtn.fix{background:var(--surface);color:var(--fg);border-color:var(--line)}
+.pbtn.fix[aria-pressed="true"]{border-color:var(--fg)}
+.pbtn.c6{color:#3a2f00}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:6px 12px;font:600 14px var(--ff-b);cursor:pointer;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=number],select{font:500 15px var(--ff-b);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.val{font:600 16px var(--ff-d);font-variant-numeric:tabular-nums}
+.toggle{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:500}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+.fees{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.note{font-size:12.5px;color:var(--muted)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pinfo{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.pinfo .name{font:600 16px var(--ff-d)}
+.pinfo .ex{font-size:13px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .n{font:700 clamp(18px,2.4vw,24px) var(--ff-d);font-variant-numeric:tabular-nums;color:var(--fg)}
+.kpi .n.main{color:var(--accent)}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.chartbox{width:100%;overflow:hidden}
+svg text{fill:var(--muted);font-family:var(--ff-b);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;min-width:460px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+tr.sel td{background:var(--band);font-weight:600}
+td.exp{color:var(--accent);font-weight:600}
+.disc{font-size:12.5px;color:var(--muted);max-width:90ch;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.mapdot{cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.mapdot circle{transition:r .2s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Investičná mapa portfólií</h1>
+    <p class="lead">Vyberte rizikový profil, mesačnú sumu a dobu investovania. Kalkulačka ukáže, kam sa investícia môže dostať v horšom, očakávanom aj lepšom scenári. Ide o ilustráciu, nie o sľub výnosu.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-label="Nastavenie">
+      <div class="field">
+        <span class="lbl">Rizikový profil</span>
+        <div class="profiles" id="profiles"></div>
+        <div class="pinfo" id="pinfo"></div>
+      </div>
+      <div class="field">
+        <span class="lbl">Mesačná investícia</span>
+        <div class="chips" id="amounts"></div>
+        <input type="number" id="customAmount" min="20" step="10" placeholder="Iná suma v €" aria-label="Iná mesačná suma v eurách">
+      </div>
+      <div class="field">
+        <div class="row"><span class="lbl">Doba investovania</span><span class="val" id="yearsVal"></span></div>
+        <input type="range" id="years" min="3" max="40" step="1" value="20" aria-label="Doba investovania v rokoch">
+      </div>
+      <div class="field">
+        <span class="lbl">Jednorazový vklad na začiatku</span>
+        <input type="number" id="oneoff" min="0" step="100" value="0" aria-label="Jednorazový vklad v eurách">
+      </div>
+      <div class="field">
+        <label class="toggle"><input type="checkbox" id="feesOn"> Zahrnúť poplatky</label>
+        <div class="fees" id="feesBox" hidden>
+          <label class="field"><span class="note">Vstupný poplatok (z cieľovej sumy)</span>
+            <select id="entryFee">
+              <option value="0.0325|front">Expres 3,25 %</option>
+              <option value="0.04|front" selected>Štandard 4 %</option>
+              <option value="0.05|each">Priebežný 5 %</option>
+              <option value="0|front">Bez vstupného poplatku</option>
+            </select></label>
+          <label class="field"><span class="note">Ročné náklady (% p.a.)</span>
+            <input type="number" id="ongoing" min="0" max="5" step="0.05" value="1.3"></label>
+          <span class="note">1,3 % je odhad odvodený z projekcie OVB trenažéra. Presnú výšku overte v sadzobníku produktu.</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="col">
+      <section class="panel" aria-label="Výsledok">
+        <div class="row" style="flex-wrap:wrap"><h2 id="resTitle">Výsledok</h2><span class="note" id="resSub"></span></div>
+        <div class="kpis">
+          <div class="kpi"><span class="s">Vložíte spolu</span><span class="n" id="kDep"></span></div>
+          <div class="kpi"><span class="s">Horší scenár</span><span class="n" id="kLo"></span></div>
+          <div class="kpi"><span class="s">Očakávaný scenár</span><span class="n main" id="kMid"></span></div>
+          <div class="kpi"><span class="s">Lepší scenár</span><span class="n" id="kHi"></span></div>
+        </div>
+        <div class="chartbox" id="proj"></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Očakávaný vývoj</span><span><i style="background:var(--band);border:1px solid var(--accent)"></i>Rozpätie horší až lepší scenár</span><span><i style="background:var(--dep)"></i>Vklady</span></div>
+      </section>
+
+      <section class="panel" aria-label="Porovnanie súm">
+        <h2>Koľko to môže byť pri rôznych sumách</h2>
+        <p class="note" id="tblNote" style="margin:0"></p>
+        <div class="tablewrap"><table id="tbl"></table></div>
+      </section>
+
+      <section class="panel" aria-label="Mapa rizika">
+        <h2>Riziko a výnosový potenciál</h2>
+        <p class="note" style="margin:0">Čím vyššie, tým väčší očakávaný výnos. Čím viac doprava, tým viac hodnota kolíše. Kliknutím na bod vyberiete profil.</p>
+        <div class="chartbox" id="map"></div>
+      </section>
+    </div>
+  </div>
+
+  <p class="disc">Ilustratívny výpočet. Očakávané výnosy a kolísavosť sú dlhodobé odhady pre jednotlivé kategórie: pri profile #10 vychádzajú z profilového listu OVB (8–10 % ročne, kolísavosť okolo 19 %) a z projekcie OVB trenažéra (8,5 % p.a.), ostatné sú prepočítané podľa podielu akcií a dlhopisov. Horší a lepší scenár zodpovedajú približne 10 % najhorších a najlepších historicky možných priebehov. Minulá ani očakávaná výkonnosť nie je spoľahlivým ukazovateľom budúcej výkonnosti. Hodnota investície môže klesať aj stúpať a návratnosť vloženej sumy nie je zaručená. Výpočet nezohľadňuje dane ani infláciu.</p>
+</div>
+
+<script>
+const P=[
+ {id:"FIX",cls:"fix",col:"--c-fix",name:"FIX · peniaze na krátko",r:2.5,vol:1,dd:"−1 %",hor:"do 3 rokov",mix:"peňažný trh, dlhopisové tranže",who:"Pre peniaze, ktoré budete potrebovať čoskoro, alebo na finančnú rezervu.",ex:"OVB Bezpečný prístav – peňažný trh, OVB Dlhopisová tranža 2027–2030"},
+ {id:"#5",cls:"c5",col:"--c-5",name:"#5 · kráľovstvo dlhopisov",r:3.5,vol:4,dd:"−12 %",hor:"3 až 5 rokov",mix:"prevažne dlhopisy",who:"Pre opatrného klienta s kratším cieľom, ktorý chce viac ako vklad v banke.",ex:"OVB Globálna stratégia 20/80, OVB Krátkodobé kvalitné firemné dlhopisy, Amundi Rytmus ETF Konzervatívne"},
+ {id:"#6",cls:"c6",col:"--c-6",name:"#6 · riziko opatrne",r:5,vol:7,dd:"−20 %",hor:"5 a viac rokov",mix:"asi 40 % akcie, 60 % dlhopisy",who:"Pre klienta, ktorý chce rast, ale väčšie poklesy by ho znepokojili.",ex:"OVB Globálna stratégia 40/60, OVB Globálna ESG stratégia 50/50"},
+ {id:"#7",cls:"c7",col:"--c-7",name:"#7 · rovnováha",r:6,vol:10,dd:"−28 %",hor:"5 až 8 rokov",mix:"asi 60 % akcie, 40 % dlhopisy",who:"Pre vyvážený prístup na strednú dobu, napr. bývanie alebo štúdium detí.",ex:"OVB Globálna stratégia 60/40, Amundi Rytmus ETF Balancované"},
+ {id:"#9",cls:"c9",col:"--c-9",name:"#9 · kúsok istoty",r:7.5,vol:14,dd:"−40 %",hor:"8 a viac rokov",mix:"asi 80 % akcie, 20 % dlhopisy",who:"Pre dlhodobý cieľ s malou poistkou v dlhopisoch.",ex:"OVB Globálna stratégia 80/20, OVB Globálna ESG stratégia 80/20, Amundi Rytmus ETF Dynamické"},
+ {id:"#10",cls:"c10",col:"--c-10",name:"#10 · akcie naplno",r:8.5,vol:19,dd:"−54 %",hor:"10 a viac rokov",mix:"100 % akcie, široké svetové indexy",who:"Pre dôchodok a budovanie majetku na 10 a viac rokov. Klient musí vydržať prepad o 40–50 % bez predaja.",ex:"OVB Globálne akcie, OVB Top 500 amerických akcií, OVB Rozvinutý svet, Amundi Rytmus ETF Akciové"},
+ {id:"SAT",cls:"csat",col:"--c-sat",name:"SAT · tematické doplnky",r:9,vol:23,dd:"−60 %",hor:"10 a viac rokov",mix:"regióny a témy, max. 30 % portfólia",who:"Len ako doplnok k profilu #10, nie samostatná investícia.",ex:"OVB Emerging Markets, OVB Svet malých spoločností, OVB Robotika a umelá inteligencia, OVB Top 50 európskych akcií"}
+];
+const AMTS=[100,200,300,400,500];
+const S={p:5,amt:200,years:20,oneoff:0,fees:false,fee:0.04,feeMode:"front",ong:1.3};
+const $=id=>document.getElementById(id);
+const eur=v=>new Intl.NumberFormat("sk-SK",{maximumFractionDigits:0}).format(Math.round(v))+" €";
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function simulate(rate,monthly,years,oneoff,fees){
+  // rate = annual % after scenario adjustment; returns array of yearly values
+  const ong=fees?S.ong/100:0;
+  const m=Math.pow(1+rate/100-ong,1/12)-1;
+  const target=monthly*12*years+oneoff;
+  let feeLeft=fees&&S.feeMode==="front"?target*S.fee:0;
+  let v=0,out=[0];
+  const pay=c=>{ if(!fees) return c;
+    if(S.feeMode==="each") return c*(1-S.fee);
+    const t=Math.min(c,feeLeft); feeLeft-=t; return c-t; };
+  v=pay(oneoff); out[0]=v;
+  for(let i=1;i<=years*12;i++){ v=v*(1+m)+pay(monthly); if(i%12===0) out.push(v); }
+  return out;
+}
+function scen(p,monthly,years,oneoff){
+  const eff=Math.max(years,1); const z=1.2816*p.vol/Math.sqrt(eff);
+  return {lo:simulate(p.r-z,monthly,years,oneoff,S.fees),mid:simulate(p.r,monthly,years,oneoff,S.fees),hi:simulate(p.r+z,monthly,years,oneoff,S.fees)};
+}
+
+function buildControls(){
+  $("profiles").innerHTML=P.map((p,i)=>`<button class="pbtn ${p.cls}" style="${p.cls==='fix'?'':'background:var('+p.col+')'}" data-i="${i}" aria-pressed="${i===S.p}">${p.id}<small>${p.name.split("· ")[1]}</small></button>`).join("");
+  $("profiles").onclick=e=>{const b=e.target.closest(".pbtn"); if(b){S.p=+b.dataset.i; render();}};
+  $("amounts").innerHTML=AMTS.map(a=>`<button class="chip" data-a="${a}">${a} €</button>`).join("");
+  $("amounts").onclick=e=>{const b=e.target.closest(".chip"); if(b){S.amt=+b.dataset.a; $("customAmount").value=""; render();}};
+  $("customAmount").oninput=e=>{const v=+e.target.value; if(v>=1){S.amt=v; render();}};
+  $("years").oninput=e=>{S.years=+e.target.value; render();};
+  $("oneoff").oninput=e=>{S.oneoff=Math.max(0,+e.target.value||0); render();};
+  $("feesOn").onchange=e=>{S.fees=e.target.checked; $("feesBox").hidden=!S.fees; render();};
+  $("entryFee").onchange=e=>{const [f,m]=e.target.value.split("|"); S.fee=+f; S.feeMode=m; render();};
+  $("ongoing").oninput=e=>{S.ong=Math.max(0,+e.target.value||0); render();};
+}
+
+function niceMax(v){const e=Math.pow(10,Math.floor(Math.log10(v))); const f=v/e; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
+const kfmt=v=>v>=1e6?(v/1e6).toLocaleString("sk-SK",{maximumFractionDigits:1})+" mil.":v>=1000?(v/1000).toLocaleString("sk-SK",{maximumFractionDigits:0})+" tis.":String(Math.round(v));
+
+function drawProj(sc,years,monthly,oneoff){
+  const W=Math.max(320,$("proj").clientWidth||640),H=280,L=58,R=14,T=12,B=30;
+  const max=niceMax(Math.max(...sc.hi)*1.02||1);
+  const x=i=>L+(W-L-R)*i/years, y=v=>T+(H-T-B)*(1-v/max);
+  const dep=[...Array(years+1)].map((_,i)=>oneoff+monthly*12*i);
+  const line=a=>a.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const band=line(sc.hi)+sc.lo.map((v,i)=>[i,v]).reverse().map(([i,v])=>`L${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("")+"Z";
+  let g=""; for(let k=0;k<=4;k++){const v=max*k/4; g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${kfmt(v)} €</text>`;}
+  const step=years<=10?1:years<=20?5:10; let xt="";
+  for(let i=0;i<=years;i+=step) xt+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${i===0?"dnes":i+" r."}</text>`;
+  if(years%step) xt+=`<text x="${x(years)}" y="${H-8}" text-anchor="end">${years} r.</text>`;
+  const ex=x(years), ey=y(sc.mid[years]);
+  $("proj").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Projekcia hodnoty investície v čase">${g}
+   <path d="${band}" fill="var(--band)" stroke="none"/>
+   <path d="${line(dep)}" fill="none" stroke="var(--dep)" stroke-width="2" stroke-dasharray="5 4"/>
+   <path d="${line(sc.mid)}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>
+   <circle cx="${ex}" cy="${ey}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>${xt}</svg>`;
+}
+
+function drawMap(){
+  const W=Math.max(320,$("map").clientWidth||640),H=260,L=46,R=24,T=16,B=40;
+  const xMax=25,yMax=10;
+  const x=v=>L+(W-L-R)*v/xMax, y=v=>T+(H-T-B)*(1-v/yMax);
+  let g="";
+  for(let v=0;v<=yMax;v+=2) g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v} %</text>`;
+  for(let v=0;v<=xMax;v+=5) g+=`<text x="${x(v)}" y="${H-20}" text-anchor="middle">${v} %</text>`;
+  g+=`<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">kolísavosť (riziko) za rok</text>`;
+  g+=`<text x="${L}" y="${T-4}" text-anchor="start">očakávaný výnos p.a.</text>`;
+  const pts=P.map((p,i)=>`${x(p.vol).toFixed(1)},${y(p.r).toFixed(1)}`).join(" ");
+  g+=`<polyline points="${pts}" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+  P.forEach((p,i)=>{const sel=i===S.p, cx=x(p.vol), cy=y(p.r);
+    const anchor=i===P.length-1?"end":"middle";
+    g+=`<g class="mapdot" data-i="${i}" tabindex="0" role="button" aria-label="${p.name}"><circle cx="${cx}" cy="${cy}" r="${sel?11:8}" fill="var(${p.col})" stroke="${sel?"var(--fg)":"var(--surface)"}" stroke-width="${sel?3:2}"/>
+      <text x="${i===P.length-1?cx+4:cx}" y="${i===P.length-1?cy+24:cy-16}" text-anchor="${anchor}" style="font-weight:${sel?700:600};fill:var(--fg);font-size:12px">${p.id} · ${p.r.toLocaleString("sk-SK")} %</text></g>`;});
+  $("map").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Mapa rizika a výnosu">${g}</svg>`;
+  $("map").querySelectorAll(".mapdot").forEach(el=>{const f=()=>{S.p=+el.dataset.i; render();}; el.onclick=f; el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f();}};});
+}
+
+function render(){
+  const p=P[S.p];
+  document.querySelectorAll(".pbtn").forEach((b,i)=>b.setAttribute("aria-pressed",i===S.p));
+  document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.a===S.amt&&!$("customAmount").value));
+  $("yearsVal").textContent=S.years+(S.years<5?" roky":" rokov");
+  $("pinfo").innerHTML=`<span class="name">${p.name}</span><span>${p.who}</span>
+    <span class="note">Zloženie: ${p.mix} · horizont ${p.hor} · najväčší historický prepad cca ${p.dd}</span>
+    <span class="ex">Príklady produktov: ${p.ex}</span>`;
+  const sc=scen(p,S.amt,S.years,S.oneoff);
+  const deposits=S.amt*12*S.years+S.oneoff;
+  $("resTitle").textContent=`${eur(S.amt)} mesačne · ${S.years} ${S.years<5?"roky":"rokov"} · ${p.id}`;
+  $("resSub").textContent=S.fees?"po poplatkoch":"bez poplatkov";
+  $("kDep").textContent=eur(deposits);
+  $("kLo").textContent=eur(sc.lo[S.years]);
+  $("kMid").textContent=eur(sc.mid[S.years]);
+  $("kHi").textContent=eur(sc.hi[S.years]);
+  drawProj(sc,S.years,S.amt,S.oneoff);
+  const rows=[...new Set([...AMTS,S.amt])].sort((a,b)=>a-b);
+  $("tblNote").textContent=`Profil ${p.id}, ${S.years} ${S.years<5?"roky":"rokov"}${S.oneoff?", jednorazovo "+eur(S.oneoff):""}, ${S.fees?"po poplatkoch":"bez poplatkov"}.`;
+  $("tbl").innerHTML=`<thead><tr><th>Mesačne</th><th>Vklady spolu</th><th>Horší</th><th>Očakávaný</th><th>Lepší</th></tr></thead><tbody>`+
+    rows.map(a=>{const s=scen(p,a,S.years,S.oneoff);return `<tr class="${a===S.amt?"sel":""}"><td>${eur(a)}</td><td>${eur(a*12*S.years+S.oneoff)}</td><td>${eur(s.lo[S.years])}</td><td class="exp">${eur(s.mid[S.years])}</td><td>${eur(s.hi[S.years])}</td></tr>`;}).join("")+"</tbody>";
+  drawMap();
+}
+buildControls(); render();
+let rt; addEventListener("resize",()=>{clearTimeout(rt); rt=setTimeout(render,120);});
+</script>
+
+</body></html>

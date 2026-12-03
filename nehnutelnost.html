@@ -1,0 +1,292 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Výnosová kalkulačka nehnuteľnosti</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: vstupy vľavo v troch blokoch (kúpa, príjem, náklady), výsledky vpravo ako prilepený výpis; na mobile výsledky hore. */
+:root{
+  --bg:#ECF1EE; --surface:#FAFCFB; --sunk:#E1E8E4; --ink:#13231E; --muted:#56685F; --line:#CBD6D0;
+  --accent:#0B6B53; --on-accent:#FFFFFF; --good:#1B7548; --bad:#B2382C;
+  --c1:#0B6B53; --c2:#C98A1B; --c3:#7B5EA7; --c4:#3F7FB5; --c5:#9AA8A1;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1614; --surface:#16211E; --sunk:#1E2C28; --ink:#E5EEEA; --muted:#93A69E; --line:#2B3C36;
+  --accent:#4FC6A2; --on-accent:#06231B; --good:#5FD093; --bad:#F2877A;
+  --c1:#4FC6A2; --c2:#E3AC4A; --c3:#B19ADB; --c4:#79B2E3; --c5:#5F7069; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1614; --surface:#16211E; --sunk:#1E2C28; --ink:#E5EEEA; --muted:#93A69E; --line:#2B3C36;
+  --accent:#4FC6A2; --on-accent:#06231B; --good:#5FD093; --bad:#F2877A;
+  --c1:#4FC6A2; --c2:#E3AC4A; --c3:#B19ADB; --c4:#79B2E3; --c5:#5F7069; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:28px 56px;display:flex;flex-direction:column;gap:24px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.lede{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.inputs,.results{display:flex;flex-direction:column;gap:16px;min-width:0}
+.results{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:14px}
+h2{font-family:var(--display);font-weight:700;font-size:17px;margin:0;letter-spacing:-.01em}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f label{font-size:13px;font-weight:500}
+.f small{font-size:12px;color:var(--muted);line-height:1.35}
+.box{display:flex;align-items:center;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.box:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.box input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--ink);font:500 16px var(--body);font-variant-numeric:tabular-nums;padding:8px 10px;outline:none}
+.box span{padding-right:10px;color:var(--muted);font-size:13px;white-space:nowrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg label{flex:1;text-align:center;padding:8px 10px;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg input:checked+label{background:var(--accent);color:var(--on-accent)}
+.seg input:focus-visible+label{outline:2px solid var(--ink);outline-offset:-3px}
+button{font:500 13px var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.headline{background:var(--ink);color:var(--bg);border-color:var(--ink);gap:16px}
+.headline .lab{color:var(--bg);opacity:.72}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lab{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(24px,3.4vw,34px);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sub{font-size:12px;opacity:.75;line-height:1.35}
+.verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent)}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--good)}
+.pill.neg{color:var(--bad)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 16px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.kv .sum{border-top:1px solid var(--line);padding-top:7px;color:var(--ink);font-weight:600}
+.bar{display:flex;height:18px;border-radius:3px;overflow:hidden;background:var(--sunk)}
+.bar i{display:block;height:100%}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;font-size:13px}
+.legend div{display:flex;gap:8px;align-items:baseline;min-width:0}
+.legend b{width:9px;height:9px;border-radius:2px;flex:none;transform:translateY(-1px)}
+.legend span{flex:1;color:var(--muted)}
+.legend em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:500}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13.5px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td.neg{color:var(--bad)}
+.note{font-size:12.5px;color:var(--muted);margin:0;max-width:70ch}
+.neg-t{color:var(--bad)} .pos-t{color:var(--good)}
+@media (max-width:820px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .results{position:static;order:-1}
+}
+@media (max-width:440px){
+  .fields,.legend{grid-template-columns:minmax(0,1fr)}
+  .trio{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .trio>div:first-child{grid-column:1/-1}
+  section{padding:16px}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Výnosová kalkulačka nehnuteľnosti</h1>
+      <p class="lede">Oplatí sa kúpa na prenájom? Predvyplnené čísla sú vzorové, prepíšte ich svojimi. Výsledky sa prepočítajú hneď.</p>
+    </div>
+    <button type="button" id="reset">Vrátiť vzorové hodnoty</button>
+  </header>
+
+  <div class="cols">
+    <div class="inputs">
+      <section>
+        <h2>Kúpa a financovanie</h2>
+        <div class="fields" id="g-buy"></div>
+        <p class="note" id="loanline"></p>
+      </section>
+      <section>
+        <h2>Príjem z prenájmu</h2>
+        <div class="seg" role="radiogroup" aria-label="Typ prenájmu">
+          <input type="radio" name="mode" id="mode-long" value="long"><label for="mode-long">Dlhodobý (mesačný nájom)</label>
+          <input type="radio" name="mode" id="mode-short" value="short"><label for="mode-short">Krátkodobý (cena za noc)</label>
+        </div>
+        <div class="fields" id="g-inc"></div>
+      </section>
+      <section>
+        <h2>Náklady majiteľa</h2>
+        <div class="fields" id="g-cost"></div>
+      </section>
+      <section>
+        <h2>Výhľad do budúcna</h2>
+        <div class="fields" id="g-fut"></div>
+      </section>
+    </div>
+
+    <div class="results">
+      <section class="headline">
+        <div class="trio">
+          <div><div class="lab">Čistý výnos</div><div class="big" id="o-net"></div><div class="sub">po nákladoch, z celej investície</div></div>
+          <div><div class="lab">Hrubý výnos</div><div class="big" id="o-gross"></div><div class="sub">ročný nájom / kúpna cena</div></div>
+          <div><div class="lab">Výnos vlastných zdrojov</div><div class="big" id="o-coc"></div><div class="sub">ročný cashflow / vložená hotovosť</div></div>
+        </div>
+        <div class="verdict">
+          <span class="pill" id="o-pill"></span>
+          <span id="o-verdict"></span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Kam ide ročný príjem z nájmu</h2>
+        <div class="bar" id="bar" role="img" aria-label="Rozdelenie ročného príjmu"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <section>
+        <h2>Prvý rok v číslach</h2>
+        <dl class="kv" id="kv"></dl>
+      </section>
+
+      <section>
+        <h2>Vývoj v čase</h2>
+        <div class="scroll"><table id="tbl"></table></div>
+        <p class="note" id="irrline"></p>
+      </section>
+
+      <p class="note">Zjednodušený model: daň sa počíta zo sumy príjem − náklady − úroky, bez odpisov, odvodov a oslobodení. Predaj je bez poplatkov a dane. Hodnota nehnuteľnosti rastie z kúpnej ceny. Výsledok je orientačný, nie finančné ani daňové poradenstvo.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULTS={mode:'long',price:150000,extra:3000,reno:10000,own:20,rate:3.9,years:30,
+  rent:700,night:90,occ:92,occS:45,monthly:60,annual:180,maint:5,mgmt:0,mgmtS:15,tax:19,
+  horizon:10,grow:3,infl:2};
+const FIELDS={
+ 'g-buy':[
+  ['price','Kúpna cena','€',1000],
+  ['extra','Poplatky pri kúpe','€',100,'provízia RK, právnik, kataster, znalec'],
+  ['reno','Rekonštrukcia a zariadenie','€',500],
+  ['own','Vlastné zdroje','% z ceny',1,'100 % = kúpa bez hypotéky'],
+  ['rate','Úrok hypotéky','% p. a.',0.05],
+  ['years','Splatnosť','rokov',1]],
+ 'g-inc':[
+  ['rent','Mesačné nájomné','€',10,'bez energií, ktoré platí nájomník','long'],
+  ['occ','Obsadenosť','%',1,'92 % ≈ jeden mesiac v roku prázdny','long'],
+  ['night','Priemerná cena za noc','€',5,null,'short'],
+  ['occS','Obsadenosť nocí','%',1,'podiel obsadených nocí z 365','short']],
+ 'g-cost':[
+  ['monthly','Mesačné náklady','€ / mes.',5,'fond opráv, správa domu, internet, energie'],
+  ['annual','Poistenie a daň z nehnuteľnosti','€ / rok',10],
+  ['maint','Údržba a rezerva','% z príjmu',0.5],
+  ['mgmt','Správa prenájmu','% z príjmu',0.5,'ak prenájom rieši správca','long'],
+  ['mgmtS','Provízie platforiem a upratovanie','% z príjmu',0.5,'Booking, Airbnb, pranie, upratovanie','short'],
+  ['tax','Daň z príjmu','%',1,'zo zisku po nákladoch a úrokoch']],
+ 'g-fut':[
+  ['horizon','Ako dlho ju budete držať','rokov',1],
+  ['grow','Rast hodnoty nehnuteľnosti','% ročne',0.5],
+  ['infl','Rast nájmu a nákladov','% ročne',0.5]]
+};
+
+let S={...DEFAULTS};
+try{const j=JSON.parse(localStorage.getItem('vynos-v1')||'null'); if(j) S={...DEFAULTS,...j};}catch(e){}
+
+function calc(s){
+  const n=x=>Number.isFinite(+x)?+x:0;
+  const price=n(s.price), total=price+n(s.extra)+n(s.reno);
+  const loan=price*Math.max(0,100-n(s.own))/100, equity=total-loan;
+  const i=n(s.rate)/1200, N=Math.max(1,Math.round(n(s.years)*12));
+  const pay=loan>0?(i>0?loan*i/(1-Math.pow(1+i,-N)):loan/N):0;
+  const short=s.mode==='short';
+  const inc1=short?n(s.night)*365*n(s.occS)/100:n(s.rent)*12*n(s.occ)/100;
+  const pct=(n(s.maint)+(short?n(s.mgmtS):n(s.mgmt)))/100;
+  const fixed1=n(s.monthly)*12+n(s.annual);
+  const H=Math.min(50,Math.max(1,Math.round(n(s.horizon))));
+  let bal=loan, m=0, cum=0; const rows=[], flows=[-equity];
+  for(let y=1;y<=H;y++){
+    const g=Math.pow(1+n(s.infl)/100,y-1);
+    const inc=inc1*g, opex=fixed1*g+inc*pct;
+    let int=0, pr=0;
+    for(let k=0;k<12;k++){ if(m>=N||bal<=0.005) break; const it=bal*i; let p=Math.min(bal,pay-it); int+=it; pr+=p; bal-=p; m++; }
+    const tax=Math.max(0,inc-opex-int)*n(s.tax)/100;
+    const cf=inc-opex-int-pr-tax; cum+=cf;
+    const value=price*Math.pow(1+n(s.grow)/100,y);
+    rows.push({y,inc,opex,int,pr,tax,cf,cum,value,bal:Math.max(0,bal),eq:value-Math.max(0,bal)});
+    flows.push(cf+(y===H?value-Math.max(0,bal):0));
+  }
+  const r1=rows[0];
+  let irr=null;
+  if(equity>0){
+    const f=r=>flows.reduce((a,c,t)=>a+c/Math.pow(1+r,t),0);
+    let lo=-0.95, hi=2;
+    if(f(lo)>0&&f(hi)<0){ for(let k=0;k<80;k++){const mid=(lo+hi)/2; f(mid)>0?lo=mid:hi=mid;} irr=(lo+hi)/2; }
+  }
+  return {total,loan,equity,pay,inc1,r1,rows,H,irr,
+    gross:price>0?inc1/price:null,
+    net:total>0?(inc1-r1.opex)/total:null,
+    coc:equity>0?r1.cf/equity:null,
+    payback:equity>0&&r1.cf>0?equity/r1.cf:null};
+}
+
+const eur=new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const E=v=>eur.format(Math.round(v));
+const P=v=>v==null?'–':new Intl.NumberFormat('sk-SK',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}).format(v);
+const $=id=>document.getElementById(id);
+
+function build(){
+  for(const g in FIELDS){
+    $(g).innerHTML=FIELDS[g].map(([id,label,unit,step,hint,mode])=>
+      `<div class="f" data-mode="${mode||''}"><label for="${id}">${label}</label>
+       <div class="box"><input id="${id}" type="number" inputmode="decimal" min="0" step="${step}"><span>${unit}</span></div>
+       ${hint?`<small>${hint}</small>`:''}</div>`).join('');
+  }
+  document.querySelectorAll('.box input').forEach(el=>el.addEventListener('input',()=>{S[el.id]=el.value===''?0:parseFloat(el.value);render();}));
+  document.querySelectorAll('input[name=mode]').forEach(el=>el.addEventListener('change',()=>{S.mode=el.value;render();}));
+  $('reset').addEventListener('click',()=>{S={...DEFAULTS};fill();render();});
+  fill();
+}
+function fill(){
+  document.querySelectorAll('.box input').forEach(el=>{el.value=S[el.id];});
+  $('mode-'+S.mode).checked=true;
+}
+function render(){
+  try{localStorage.setItem('vynos-v1',JSON.stringify(S));}catch(e){}
+  document.querySelectorAll('.f[data-mode]').forEach(el=>{const m=el.dataset.mode; el.hidden=!!m&&m!==S.mode;});
+  const c=calc(S), r=c.r1;
+  $('loanline').innerHTML=c.loan>0
+    ?`Hypotéka <b>${E(c.loan)}</b>, splátka <b>${E(c.pay)}</b> mesačne. Z vlastného vkladáte <b>${E(c.equity)}</b> vrátane poplatkov a rekonštrukcie.`
+    :`Kúpa bez hypotéky. Z vlastného vkladáte <b>${E(c.equity)}</b>.`;
+  $('o-net').textContent=P(c.net); $('o-gross').textContent=P(c.gross); $('o-coc').textContent=P(c.coc);
+  const pos=r.cf>=0, pill=$('o-pill');
+  pill.textContent=pos?'Zarába na seba':'Doplácate';
+  pill.className='pill'+(pos?'':' neg');
+  $('o-verdict').textContent=pos
+    ?`Po všetkých nákladoch a splátke vám zostane ${E(r.cf/12)} mesačne.`+(c.payback?` Vložená hotovosť sa z cashflow vráti za ${c.payback.toFixed(1).replace('.',',')} roka.`:'')
+    :`Nájom nepokryje náklady a splátku, mesačne doplácate ${E(-r.cf/12)}.`;
+
+  const parts=[['Cashflow pre vás',Math.max(0,r.cf),'--c1'],['Prevádzkové náklady',r.opex,'--c2'],['Úroky banke',r.int,'--c3'],['Splátka istiny',r.pr,'--c4'],['Daň z príjmu',r.tax,'--c5']];
+  const sum=parts.reduce((a,p)=>a+p[1],0)||1;
+  $('bar').innerHTML=parts.map(p=>`<i style="width:${p[1]/sum*100}%;background:var(${p[2]})"></i>`).join('');
+  $('legend').innerHTML=parts.map(p=>`<div><b style="background:var(${p[2]})"></b><span>${p[0]}</span><em>${E(p[1])}</em></div>`).join('');
+
+  const cls=v=>v<0?'neg-t':'pos-t';
+  $('kv').innerHTML=[
+    ['Celková investícia',E(c.total)],
+    ['Príjem z nájmu za rok',E(c.inc1)],
+    ['Prevádzkové náklady',E(-r.opex)],
+    ['Splátky hypotéky (úrok + istina)',E(-(r.int+r.pr))],
+    ['Daň z príjmu',E(-r.tax)],
+  ].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')
+   +`<dt class="sum">Ročný cashflow</dt><dd class="sum ${cls(r.cf)}">${E(r.cf)}</dd>`
+   +`<dt>Mesačný cashflow</dt><dd class="${cls(r.cf)}">${E(r.cf/12)}</dd>`;
+
+  const pick=new Set([1,2,3,5,10,15,20,25,30,40,50,c.H]);
+  $('tbl').innerHTML='<thead><tr><th>Rok</th><th>Hodnota</th><th>Dlh</th><th>Váš podiel</th><th>Cashflow spolu</th></tr></thead><tbody>'
+    +c.rows.filter(x=>pick.has(x.y)).map(x=>`<tr><td>${x.y}.</td><td>${E(x.value)}</td><td>${E(x.bal)}</td><td>${E(x.eq)}</td><td class="${x.cum<0?'neg':''}">${E(x.cum)}</td></tr>`).join('')+'</tbody>';
+  const last=c.rows[c.rows.length-1];
+  $('irrline').innerHTML=c.irr==null
+    ?'Celkový ročný výnos sa pri týchto číslach nedá vyčísliť.'
+    :`Ak nehnuteľnosť po ${c.H} rokoch predáte, z vložených <b>${E(c.equity)}</b> máte <b>${E(last.eq+last.cum)}</b> (podiel na nehnuteľnosti + nazbieraný cashflow). To je priemerný výnos <b>${P(c.irr)} ročne</b> (IRR).`;
+}
+build(); render();
+</script>
+
+</body></html>

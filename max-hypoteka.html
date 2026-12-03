@@ -1,0 +1,290 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Maximálna hypotéka z príjmu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: vstupy vľavo, výsledok vpravo (lepivý); pod nimi parametre NBS a jednoduchá hypokalkulačka. */
+:root{
+  --bg:#f3f6f7; --surface:#ffffff; --sunk:#e9eef0; --line:#d3dcdf;
+  --fg:#12262d; --muted:#566b73; --accent:#0b6b62; --accent-soft:#d9eeea; --on-accent:#ffffff;
+  --warn:#9a5b00; --warn-soft:#fbeed3; --bad:#a3322b; --bad-soft:#f8e1de; --input:#fffbe6; --input-line:#d9c97a;
+  --display:"Fraunces",Georgia,serif; --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1a1e; --surface:#16262b; --sunk:#1d3138; --line:#2c444c;
+  --fg:#e6eff1; --muted:#9ab0b7; --accent:#4fc4b4; --accent-soft:#173d3a; --on-accent:#06201d;
+  --warn:#f0b955; --warn-soft:#3a2d12; --bad:#f08a80; --bad-soft:#3d1d1a; --input:#2a2a17; --input-line:#6a6230; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0e1a1e; --surface:#16262b; --sunk:#1d3138; --line:#2c444c;
+  --fg:#e6eff1; --muted:#9ab0b7; --accent:#4fc4b4; --accent-soft:#173d3a; --on-accent:#06201d;
+  --warn:#f0b955; --warn-soft:#3a2d12; --bad:#f08a80; --bad-soft:#3d1d1a; --input:#2a2a17; --input-line:#6a6230; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--body);font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:20px;padding-block:28px 56px;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font:600 clamp(26px,4vw,36px)/1.1 var(--display);margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
+h2{font:700 12px/1.2 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0}
+.status{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--sunk);color:var(--muted);font-size:13px;font-weight:600}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.status.ok{background:var(--accent-soft);color:var(--accent)} .status.ok::before{background:var(--accent)}
+.status.warn{background:var(--warn-soft);color:var(--warn)} .status.warn::before{background:var(--warn)}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.result{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+.fields{display:flex;flex-direction:column;gap:12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:6px 14px;align-items:center}
+.f label{font-weight:500} .f small{grid-column:1/-1;color:var(--muted);font-size:12.5px;margin-top:-2px}
+.in{position:relative}
+.in input{width:100%;font:600 15px var(--body);font-variant-numeric:tabular-nums;color:var(--fg);background:var(--input);border:1px solid var(--input-line);border-radius:8px;padding:9px 38px 9px 10px;text-align:right}
+.in span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:center;font-weight:500}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
+
+.big{font:600 clamp(40px,7vw,60px)/1 var(--display);letter-spacing:-.01em;color:var(--accent);overflow-wrap:anywhere}
+.big-label{color:var(--muted);font-weight:600}
+.verdict{margin:0;padding:10px 12px;border-radius:8px;background:var(--accent-soft);color:var(--fg);font-size:14px}
+.verdict.bad{background:var(--bad-soft)}
+.limits{display:flex;flex-direction:column;gap:14px}
+.lim .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.lim .name{font-weight:600} .lim .val{font-weight:700}
+.lim .note{color:var(--muted);font-size:12.5px}
+.track{height:8px;border-radius:4px;background:var(--sunk);margin:6px 0 4px;overflow:hidden}
+.bar{height:100%;border-radius:4px;background:var(--line);width:0;transition:width .25s}
+.lim.binding .bar{background:var(--accent)}
+.pill{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle}
+.lim:not(.binding) .pill{display:none}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:700;text-align:right}
+
+.params-head{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px 28px}
+.meta{color:var(--muted);font-size:13px;margin:0}
+.meta a{color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 13.5px var(--body);border-radius:8px;padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.msg{font-size:13px;color:var(--muted);min-height:1.2em;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.fine{color:var(--muted);font-size:12.5px;max-width:75ch;margin:0}
+@media (max-width:820px){ .main,.two{grid-template-columns:minmax(0,1fr)} .result{position:static} }
+@media (max-width:440px){ .f{grid-template-columns:minmax(0,1fr) 124px} .panel{padding:16px} }
+@media (prefers-reduced-motion:reduce){ .bar{transition:none} }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Maximálna hypotéka z príjmu</h1>
+      <p class="sub">Výpočet podľa limitov NBS. Životné minimum, DSTI, DTI, stress test a LTV sa načítavajú z aktualizovaných parametrov.</p>
+    </div>
+    <span class="status" id="status">Načítavam aktuálne parametre…</span>
+  </header>
+
+  <div class="main">
+    <section class="panel" aria-labelledby="h-in">
+      <h2 id="h-in">Vyplň žlté polia</h2>
+      <div class="fields">
+        <div class="f"><label for="income">Čistý príjem žiadateľov</label><div class="in"><input id="income" type="number" min="0" step="10" value="1200" inputmode="decimal"><span>€</span></div><small>Spolu za všetkých žiadateľov, mesačne.</small></div>
+        <label class="check"><input id="coapp" type="checkbox"> Spolužiadateľ / druhá dospelá osoba v domácnosti</label>
+        <div class="f"><label for="kids">Nezaopatrené deti</label><div class="in"><input id="kids" type="number" min="0" step="1" value="1" inputmode="numeric"><span>ks</span></div></div>
+        <div class="f"><label for="age">Vek najstaršieho žiadateľa</label><div class="in"><input id="age" type="number" min="18" max="80" step="1" value="35" inputmode="numeric"><span>r.</span></div></div>
+        <hr>
+        <div class="f"><label for="oblig">Splátky a iné mesačné záväzky</label><div class="in"><input id="oblig" type="number" min="0" step="10" value="0" inputmode="decimal"><span>€</span></div></div>
+        <div class="f"><label for="debt">Zostatok existujúcich úverov</label><div class="in"><input id="debt" type="number" min="0" step="100" value="0" inputmode="decimal"><span>€</span></div></div>
+        <hr>
+        <div class="f"><label for="rate">Úroková miera novej hypotéky</label><div class="in"><input id="rate" type="number" min="0" step="0.05" value="3.8" inputmode="decimal"><span>%</span></div><small id="rate-note"></small></div>
+        <div class="f"><label for="years">Doba splácania</label><div class="in"><input id="years" type="number" min="1" step="1" value="30" inputmode="numeric"><span>r.</span></div></div>
+        <div class="f"><label for="prop">Hodnota nehnuteľnosti</label><div class="in"><input id="prop" type="number" min="0" step="1000" value="" placeholder="nepovinné" inputmode="decimal"><span>€</span></div><small>Ak ju vyplníš, započíta sa aj limit LTV.</small></div>
+      </div>
+    </section>
+
+    <section class="panel result" aria-labelledby="h-out" aria-live="polite">
+      <h2 id="h-out">Výsledok</h2>
+      <div>
+        <div class="big-label">Banka môže požičať najviac</div>
+        <div class="big" id="r-max">–</div>
+      </div>
+      <p class="verdict" id="r-verdict"></p>
+      <div class="limits">
+        <div class="lim" id="lim-a"><div class="row"><span class="name">A · limit z príjmu (DTI)<span class="pill">rozhoduje</span></span><span class="val" id="r-a">–</span></div><div class="track"><div class="bar"></div></div><div class="note" id="n-a"></div></div>
+        <div class="lim" id="lim-b"><div class="row"><span class="name">B · limit podľa splátky (DSTI)<span class="pill">rozhoduje</span></span><span class="val" id="r-b">–</span></div><div class="track"><div class="bar"></div></div><div class="note" id="n-b"></div></div>
+        <div class="lim" id="lim-c" hidden><div class="row"><span class="name">C · limit podľa nehnuteľnosti (LTV)<span class="pill">rozhoduje</span></span><span class="val" id="r-c">–</span></div><div class="track"><div class="bar"></div></div><div class="note" id="n-c"></div></div>
+      </div>
+      <hr>
+      <dl class="kv">
+        <dt>Splátka pri tvojom úroku</dt><dd id="r-pay">–</dd>
+        <dt id="l-stress">Splátka pri stress teste</dt><dd id="r-pays">–</dd>
+        <dt>Max. splátka, ktorú príjem unesie</dt><dd id="r-maxpay">–</dd>
+        <dt id="l-prop">Potrebná hodnota nehnuteľnosti</dt><dd id="r-prop">–</dd>
+      </dl>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="h-par">
+    <div class="params-head">
+      <h2 id="h-par">Parametre výpočtu</h2>
+      <div class="btns">
+        <button id="b-reset" type="button">Vrátiť načítané hodnoty</button>
+        <button id="b-save" type="button" class="primary" hidden>Uložiť ako platné pre všetkých</button>
+      </div>
+    </div>
+    <div class="pgrid">
+      <div class="f"><label for="p_zm_adult">Životné minimum – dospelý</label><div class="in"><input id="p_zm_adult" type="number" min="0" step="0.01"><span>€</span></div></div>
+      <div class="f"><label for="p_zm_coapp">Životné minimum – ďalší dospelý</label><div class="in"><input id="p_zm_coapp" type="number" min="0" step="0.01"><span>€</span></div></div>
+      <div class="f"><label for="p_zm_child">Životné minimum – dieťa</label><div class="in"><input id="p_zm_child" type="number" min="0" step="0.01"><span>€</span></div></div>
+      <div class="f"><label for="p_dsti">DSTI – podiel príjmu na splátky</label><div class="in"><input id="p_dsti" type="number" min="0" max="100" step="1"><span>%</span></div></div>
+      <div class="f"><label for="p_dti">DTI – násobok ročného príjmu</label><div class="in"><input id="p_dti" type="number" min="0" step="0.25"><span>×</span></div></div>
+      <div class="f"><label for="p_stress_pp">Stress test – navýšenie úroku</label><div class="in"><input id="p_stress_pp" type="number" min="0" step="0.25"><span>p. b.</span></div></div>
+      <div class="f"><label for="p_stress_cap">Stress test – strop úroku</label><div class="in"><input id="p_stress_cap" type="number" min="0" step="0.25"><span>%</span></div></div>
+      <div class="f"><label for="p_ltv">LTV – podiel z hodnoty nehnuteľnosti</label><div class="in"><input id="p_ltv" type="number" min="0" max="100" step="1"><span>%</span></div></div>
+      <div class="f"><label for="p_dti_age_from">DTI klesá od veku nad</label><div class="in"><input id="p_dti_age_from" type="number" min="0" step="1"><span>r.</span></div></div>
+      <div class="f"><label for="p_dti_age_step">Pokles DTI za každý rok veku</label><div class="in"><input id="p_dti_age_step" type="number" min="0" step="0.05"><span>×</span></div></div>
+      <div class="f"><label for="p_dti_min">Najnižšie DTI</label><div class="in"><input id="p_dti_min" type="number" min="0" step="0.25"><span>×</span></div></div>
+      <div class="f"><label for="p_dti_age_end">Pokles neplatí, ak sa dopláca do veku</label><div class="in"><input id="p_dti_age_end" type="number" min="0" step="1"><span>r.</span></div></div>
+    </div>
+    <p class="meta" id="p-meta"></p>
+    <p class="msg" id="p-msg" role="status"></p>
+  </section>
+
+  <div class="two">
+    <section class="panel" aria-labelledby="h-hk">
+      <h2 id="h-hk">Hypokalkulačka</h2>
+      <div class="fields">
+        <div class="f"><label for="h_amt">Výška požadovaného úveru</label><div class="in"><input id="h_amt" type="number" min="0" step="1000" value="56000"><span>€</span></div></div>
+        <div class="f"><label for="h_rate">Úroková miera</label><div class="in"><input id="h_rate" type="number" min="0" step="0.05" value="3.8"><span>%</span></div></div>
+        <div class="f"><label for="h_years">Doba splácania</label><div class="in"><input id="h_years" type="number" min="1" step="1" value="30"><span>r.</span></div></div>
+      </div>
+      <hr>
+      <dl class="kv">
+        <dt>Mesačná splátka</dt><dd id="h_pay">–</dd>
+        <dt>Zaplatené spolu</dt><dd id="h_tot">–</dd>
+        <dt>Z toho úroky</dt><dd id="h_int">–</dd>
+      </dl>
+    </section>
+    <section class="panel" aria-labelledby="h-how">
+      <h2 id="h-how">Ako sa počíta</h2>
+      <p class="fine" id="how"></p>
+      <p class="fine">Výpočet je orientačný. Banky môžu uznať príjem inak (SZČO, s. r. o., príjmy zo zahraničia), kreditné karty a povolené prečerpania započítavajú podľa limitu a pri LTV nad 80 % majú vlastné pravidlá.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+// Vstavané hodnoty slúžia len ako záloha, keď sa úložisko parametrov nedá načítať.
+const DEFAULTS = {
+  zm_adult:295.22, zm_coapp:205.96, zm_child:134.80, zm_from:"2026-07-01", zm_to:"2027-06-30",
+  dsti:60, dti:8, stress_pp:2, stress_cap:6, ltv:80,
+  dti_age_from:40, dti_age_step:0.25, dti_min:3, dti_age_end:65,
+  rate_default:3.8, rate_note:"", updated:"2026-10-05", sources:[]
+};
+const PKEYS = ["zm_adult","zm_coapp","zm_child","dsti","dti","stress_pp","stress_cap","ltv","dti_age_from","dti_age_step","dti_min","dti_age_end"];
+let loaded = {...DEFAULTS}, fromStore = false, db = null, rateTouched = false, dirty = false;
+
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+const eur = (v, d=0) => isFinite(v) ? new Intl.NumberFormat("sk-SK",{style:"currency",currency:"EUR",minimumFractionDigits:d,maximumFractionDigits:d}).format(v) : "–";
+const dec = (v, d=2) => new Intl.NumberFormat("sk-SK",{maximumFractionDigits:d}).format(v);
+const dat = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("sk-SK"); };
+
+function pmt(ratePct, years, pv){ const r = ratePct/1200, n = years*12; if (n<=0) return 0; return r===0 ? pv/n : pv*r/(1-Math.pow(1+r,-n)); }
+function pv(ratePct, years, pay){ const r = ratePct/1200, n = years*12; if (n<=0) return 0; return r===0 ? pay*n : pay*(1-Math.pow(1+r,-n))/r; }
+
+function compute(i, p){
+  const zm = p.zm_adult + (i.coapp ? p.zm_coapp : 0) + p.zm_child*i.kids;
+  const maxPay = (i.income - zm)*p.dsti/100 - i.oblig;
+  let dti = p.dti, aged = false;
+  if (i.age > p.dti_age_from && i.age + i.years > p.dti_age_end){ dti = Math.max(p.dti_min, p.dti - p.dti_age_step*(i.age - p.dti_age_from)); aged = dti < p.dti; }
+  const stressRate = Math.max(i.rate, Math.min(i.rate + p.stress_pp, p.stress_cap));
+  const A = i.income*12*dti - i.debt;
+  const B = pv(stressRate, i.years, Math.max(0,maxPay));
+  const C = i.prop > 0 ? i.prop*p.ltv/100 : null;
+  const cands = [["a",A],["b",B]]; if (C!==null) cands.push(["c",C]);
+  const bind = cands.reduce((m,c)=> c[1] < m[1] ? c : m);
+  const max = Math.max(0, bind[1]);
+  return {zm, maxPay, dti, aged, stressRate, A, B, C, binding:bind[0], max, pay:pmt(i.rate,i.years,max), payStress:pmt(stressRate,i.years,max)};
+}
+
+function readParams(){ const p = {}; PKEYS.forEach(k => p[k] = num("p_"+k)); return p; }
+function fillParams(){ PKEYS.forEach(k => $("p_"+k).value = loaded[k]); dirty = false; }
+
+function render(){
+  const p = readParams();
+  const i = {income:num("income"), coapp:$("coapp").checked, kids:Math.max(0,Math.round(num("kids"))), age:num("age"), oblig:num("oblig"), debt:num("debt"), rate:num("rate"), years:num("years"), prop:num("prop")};
+  const r = compute(i, p);
+  $("r-max").textContent = eur(Math.floor(r.max/100)*100);
+  $("r-a").textContent = eur(Math.max(0,r.A)); $("r-b").textContent = eur(r.B);
+  $("n-a").textContent = "Ročný príjem × " + dec(r.dti) + (r.aged ? " (znížené kvôli veku " + i.age + " r.)" : "") + (i.debt>0 ? " − zostatok úverov" : "");
+  $("n-b").textContent = "Splátka " + eur(Math.max(0,r.maxPay),2) + " pri úroku " + dec(r.stressRate) + " % na " + dec(i.years) + " r.";
+  $("lim-c").hidden = r.C === null;
+  if (r.C !== null){ $("r-c").textContent = eur(r.C); $("n-c").textContent = dec(p.ltv) + " % z hodnoty " + eur(i.prop); }
+  const top = Math.max(r.A, r.B, r.C||0, 1);
+  [["a",r.A],["b",r.B],["c",r.C||0]].forEach(([k,v]) => { const el = $("lim-"+k); el.classList.toggle("binding", r.binding===k && r.max>0); el.querySelector(".bar").style.width = Math.max(0,Math.min(100,v/top*100)) + "%"; });
+  const v = $("r-verdict");
+  if (r.max <= 0){ v.className = "verdict bad"; v.textContent = r.maxPay <= 0 ? "Po odpočítaní životného minima a existujúcich splátok nezostáva z príjmu priestor na novú splátku." : "Existujúce úvery už vyčerpali limit celkového dlhu voči príjmu."; }
+  else { v.className = "verdict"; v.textContent = {a:"Rozhoduje limit celkového dlhu voči príjmu (DTI).", b:"Rozhoduje limit splátky voči príjmu (DSTI) so stress testom.", c:"Rozhoduje hodnota nehnuteľnosti (LTV). Príjem by uniesol viac."}[r.binding]; }
+  $("r-pay").textContent = eur(r.pay,2); $("r-pays").textContent = eur(r.payStress,2); $("r-maxpay").textContent = eur(Math.max(0,r.maxPay),2);
+  $("l-stress").textContent = "Splátka pri stress teste (" + dec(r.stressRate) + " %)";
+  $("l-prop").textContent = "Potrebná hodnota nehnuteľnosti (LTV " + dec(p.ltv) + " %)";
+  $("r-prop").textContent = p.ltv>0 ? eur(r.max/(p.ltv/100)) : "–";
+  $("how").textContent = "Od príjmu " + eur(i.income) + " sa odpočíta životné minimum domácnosti " + eur(r.zm,2) + ". Zo zvyšku môže ísť na splátky najviac " + dec(p.dsti) + " %, po odčítaní existujúcich splátok vychádza " + eur(Math.max(0,r.maxPay),2) + " mesačne. Túto splátku musí príjem uniesť aj pri úroku zvýšenom o " + dec(p.stress_pp) + " p. b. (najviac do " + dec(p.stress_cap) + " %). Celkový dlh zároveň nesmie prekročiť " + dec(r.dti) + "-násobok ročného čistého príjmu. Platí nižšia z hodnôt.";
+  const ha = num("h_amt"), hr = num("h_rate"), hy = num("h_years"), hp = pmt(hr,hy,ha);
+  $("h_pay").textContent = eur(hp,2); $("h_tot").textContent = eur(hp*hy*12); $("h_int").textContent = eur(hp*hy*12-ha);
+}
+
+function renderMeta(){
+  const s = $("status"), stale = loaded.zm_to && new Date() > new Date(loaded.zm_to + "T23:59:59");
+  if (!fromStore){ s.className = "status warn"; s.textContent = "Aktuálne parametre sa nepodarilo načítať, platia vstavané hodnoty z " + dat(DEFAULTS.updated); }
+  else if (stale){ s.className = "status warn"; s.textContent = "Životné minimum platilo do " + dat(loaded.zm_to) + ", over nové sumy"; }
+  else { s.className = "status ok"; s.textContent = "Parametre aktuálne k " + dat(loaded.updated); }
+  const m = $("p-meta"); m.textContent = "";
+  m.append("Životné minimum platí od " + dat(loaded.zm_from) + " do " + dat(loaded.zm_to) + ". Posledná kontrola: " + dat(loaded.updated) + ".");
+  const src = Array.isArray(loaded.sources) ? loaded.sources.filter(x => x && /^https:\/\//.test(x.url||"")) : [];
+  if (src.length){ m.append(" Zdroje: "); src.forEach((x,k) => { const a = document.createElement("a"); a.href = x.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = x.label || x.url; if (k) m.append(", "); m.append(a); }); m.append("."); }
+  $("rate-note").textContent = loaded.rate_note || "";
+}
+
+function applyLoaded(data){
+  const next = {...DEFAULTS};
+  for (const k in DEFAULTS){ const v = data[k]; if (v === undefined || v === null) continue; if (typeof DEFAULTS[k] === "number"){ const n = Number(v); if (isFinite(n)) next[k] = n; } else next[k] = v; }
+  loaded = next; fromStore = true;
+  if (!dirty) fillParams();
+  if (!rateTouched){ $("rate").value = loaded.rate_default; $("h_rate").value = loaded.rate_default; }
+  renderMeta(); render();
+}
+
+document.addEventListener("input", e => {
+  if (e.target.id === "rate" || e.target.id === "h_rate") rateTouched = true;
+  if (e.target.id && e.target.id.startsWith("p_")){ dirty = true; $("p-msg").textContent = "Počítaš s vlastnými hodnotami. Vidíš ich len ty, kým ich neuložíš."; }
+  render();
+});
+$("b-reset").addEventListener("click", () => { fillParams(); $("p-msg").textContent = "Vrátené načítané hodnoty."; render(); });
+$("b-save").addEventListener("click", async () => {
+  if (!db) return;
+  const body = {...loaded, ...readParams(), updated:new Date().toISOString().slice(0,10)};
+  $("p-msg").textContent = "Ukladám…";
+  try { await db.doc("config/params").set(body); dirty = false; $("p-msg").textContent = "Uložené. Tieto hodnoty teraz uvidí každý, kto kalkulačku otvorí."; }
+  catch (e){ $("p-msg").textContent = "Uloženie zlyhalo. Skús to znova o chvíľu."; }
+});
+
+fillParams(); renderMeta(); render();
+$("status").className = "status"; $("status").textContent = "Načítavam aktuálne parametre…";
+
+(async () => {
+  let done = false;
+  const fail = () => { if (!done){ done = true; renderMeta(); } };
+  try {
+    db = await window.claude?.use?.("db") ?? null;
+    if (!db) return fail();
+    db.doc("config/params").onSnapshot(snap => { done = true; if (snap.exists) applyLoaded(snap.data()); else renderMeta(); }, fail);
+    const user = await window.claude.use("user");
+    if (user && await user.canEdit()) $("b-save").hidden = false;
+  } catch (e){ fail(); }
+})();
+</script>
+
+</body></html>
