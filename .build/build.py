@@ -22,14 +22,33 @@ def addfoot(s):
     if 'Ivor Kundrik. Všetky práva vyhradené' in s: return s
     i=s.rfind('</body>')
     return s[:i]+FOOT+'\n'+s[i:]
+
+# Mobilny pasik s hlavnym vysledkom (kbar.js/kbar.css). Hypoteka ma vlastny pasik v zdroji.
+BAR={
+ 'nehnutelnost-vs-etf.html':{'anchor':'#k_p','items':[['#k_p_l','#k_p'],['#k_e_l','#k_e']]},
+ 'max-hypoteka.html':{'anchor':'#r-max','items':[['=Banka požičia najviac','#r-max'],['=Splátka','#r-pay']]},
+ 'splatky.html':{'anchor':'#kpis','items':[['#kpis .kpi:nth-child(1) .l','#kpis .kpi:nth-child(1) .big'],['#kpis .kpi:nth-child(4) .l','#kpis .kpi:nth-child(4) .big']]},
+ 'nehnutelnost.html':{'anchor':'#o-net','items':[['=Čistý výnos','#o-net'],['=Výnos vlastných zdrojov','#o-coc']]},
+ 'investicie.html':{'anchor':'#kMid','items':[['=Očakávaný scenár','#kMid'],['=Vložíte','#kDep']]},
+ 'dochodok.html':{'anchor':'#k_tot','items':[['=Dôchodok spolu','#k_tot'],['#k_gapL','#k_gap']]},
+}
+import json as _json
+_D=os.path.dirname(os.path.abspath(__file__))
+def addbar(s,name):
+    c=BAR.get(name)
+    if not c or "className='kbar'" in s: return s
+    js=open(os.path.join(_D,'kbar.js')).read().replace('CFG',_json.dumps(c,ensure_ascii=False))
+    css=open(os.path.join(_D,'kbar.css')).read()
+    i=s.rfind('</body>')
+    return s[:i]+'<style>'+css+'</style><script>'+js+'</script>\n'+s[i:]
 def wrap(s):
     i=s.index('</style>')+len('</style>')
     return HEAD+s[:i]+'\n</head>\n<body>\n'+s[i:]+'\n</body>\n</html>\n'
 for a,b in M.items():
-    open(os.path.join(OUT,b),'w').write(addfoot(wrap(open(SRC+a).read())))
+    open(os.path.join(OUT,b),'w').write(addbar(addfoot(wrap(open(SRC+a).read())),b))
 FULL={'Kalkulacka_investicna_mapa.html':'investicie.html','Kalkulacka_max_hypoteka.html':'max-hypoteka.html','Kalkulacka_vynos_nehnutelnosti.html':'nehnutelnost.html'}
 # FULL = uz kompletne HTML dokumenty (stiahnute artifacty), kopiruju sa bez obalenia
 for a,b in FULL.items():
-    open(os.path.join(OUT,b),'w').write(addfoot(open(SRC+a).read()))
+    open(os.path.join(OUT,b),'w').write(addbar(addfoot(open(SRC+a).read()),b))
 open(os.path.join(OUT,'index.html'),'w').write(addfoot(wrap(open(os.path.join(os.path.dirname(__file__),'index_src.html')).read())))
 print(sorted(os.listdir(OUT)))
