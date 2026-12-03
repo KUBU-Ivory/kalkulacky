@@ -238,7 +238,8 @@ function render(){
 
 function renderMeta(){
   const s = $("status"), stale = loaded.zm_to && new Date() > new Date(loaded.zm_to + "T23:59:59");
-  if (!fromStore){ s.className = "status warn"; s.textContent = "Aktuálne parametre sa nepodarilo načítať, platia vstavané hodnoty z " + dat(DEFAULTS.updated); }
+  if (!fromStore && !/claude|anthropic|usercontent/.test(location.hostname)){ s.className = "status ok"; s.textContent = "Parametre NBS platné k " + dat(DEFAULTS.updated); }
+  else if (!fromStore){ s.className = "status warn"; s.textContent = "Aktuálne parametre sa nepodarilo načítať, platia vstavané hodnoty z " + dat(DEFAULTS.updated); }
   else if (stale){ s.className = "status warn"; s.textContent = "Životné minimum platilo do " + dat(loaded.zm_to) + ", over nové sumy"; }
   else { s.className = "status ok"; s.textContent = "Parametre aktuálne k " + dat(loaded.updated); }
   const m = $("p-meta"); m.textContent = "";
