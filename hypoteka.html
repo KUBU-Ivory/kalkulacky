@@ -179,7 +179,7 @@ body.cl .adv-only{display:none}
 
   <div class="panel adv adv-only">
     <h2>Odkaz pre klienta</h2>
-    <div class="sub">Nastavte hodnoty a meno klienta, potom skopírujte odkaz do emailu. Klient uvidí presne tieto čísla, bez tohto panela a bez poľa na meno. Odkaz funguje, len ak je kalkulačka zdieľaná cez Share.</div>
+    <div class="sub">Nastavte hodnoty a meno klienta, potom skopírujte odkaz do emailu. Klient uvidí presne tieto čísla, bez tohto panela a bez poľa na meno. Tento panel vidíte len vy (na vlastnom webe po pridaní #poradca na koniec adresy).</div>
     <div class="row"><input id="link" readonly aria-label="Odkaz pre klienta"><button type="button" class="btn pri" id="copy">Kopírovať odkaz</button></div>
   </div>
 
@@ -188,7 +188,9 @@ body.cl .adv-only{display:none}
 
 <script>
 {
-const BASE=(location.protocol==='https:'&&!/claude|anthropic|usercontent/.test(location.hostname))?location.origin+location.pathname:'https://claude.ai/artifact/SDGYwVeJNYvTTmzWMY4e27';
+const HOSTED=location.protocol==='https:'&&!/claude|anthropic|usercontent/.test(location.hostname);
+const BASE=HOSTED?location.origin+location.pathname:'https://claude.ai/artifact/SDGYwVeJNYvTTmzWMY4e27';
+const ADV=()=>location.hash==='#poradca';
 const D={P:100000,r:3.5,n:30,f:0,m:100,y:5,v:0,x:0};
 const K=Object.keys(D),SC={P:1,r:100,n:1,f:10,m:1,y:10,v:1,x:1};
 const eur=new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR',maximumFractionDigits:0});
@@ -207,7 +209,7 @@ function readHash(){const h=location.hash.slice(1);if(!/^k-/.test(h))return fals
   K.forEach((k,i)=>{const v=parseInt(p[i],10);if(!isNaN(v))S[k]=v/SC[k]});name=p[K.length]?unhex(p[K.length]):'';return true}
 const makeLink=()=>BASE+'#k-'+K.map(k=>Math.round(S[k]*SC[k])).join('-')+(name?'-'+hex(name):'');
 
-client=readHash();
+client=readHash()||(HOSTED&&!ADV());
 if(!client){try{const s=JSON.parse(localStorage.getItem('hvr')||'null');if(s)for(const k of K)if(typeof s[k]==='number')S[k]=s[k];name=localStorage.getItem('hvr_n')||''}catch(e){}}
 const D0={...S};
 document.body.classList.toggle('cl',client);
@@ -306,7 +308,7 @@ $('klient').addEventListener('input',e=>{name=e.target.value.trim();render()});
 $('reset').addEventListener('click',()=>{S={...(client?D0:D)};sync();render()});
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('link').value);b.textContent='Skopírované'}catch(e){$('link').select();b.textContent='Označené, stlačte Ctrl+C'}setTimeout(()=>b.textContent='Kopírovať odkaz',2500)});
-window.addEventListener('hashchange',()=>{if(readHash()){client=true;document.body.classList.add('cl');sync();render()}});
+window.addEventListener('hashchange',()=>{if(readHash()){client=true}else if(HOSTED){client=!ADV()}document.body.classList.toggle('cl',client);sync();render()});
 sync();render();
 }
 </script>
