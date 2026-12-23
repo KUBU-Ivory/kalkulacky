@@ -90,11 +90,28 @@ def addhead(s,name):
 # Poradca: po jednom otvoreni s #poradca si prehliadac zapamata rezim (localStorage); #klient ho vypne
 ADVJS=("<script>try{var h=location.hash;if(h==='#poradca')localStorage.setItem('kk_poradca','1');"
  "else if(h==='#klient')localStorage.removeItem('kk_poradca');"
- "else if(!h&&localStorage.getItem('kk_poradca')==='1')history.replaceState(null,'',location.pathname+location.search+'#poradca')}catch(e){}</script>")
+ "else if(!h&&localStorage.getItem('kk_poradca')==='1')history.replaceState(null,'',location.pathname+location.search+'#poradca')}catch(e){}"
+ "addEventListener('hashchange',function(){if(/^#(poradca$|klient$|k-)/.test(location.hash))location.reload()})</script>")
+# Odkaz pre klienta s menom pre kalkulacky bez vlastneho (plink.js). ls = kluc localStorage, ktory stranka cita pri starte.
+PL={'hypoteka.html':{'own':1},'nehnutelnost-vs-etf.html':{'own':1},
+ 'dochodok.html':{},
+ 'splatky.html':{'ls':'kalk-splatky'},
+ 'nehnutelnost.html':{'ls':'vynos-v1'},
+ 'max-hypoteka.html':{'skip':'[aria-labelledby="h-hk"],[aria-labelledby="h-par"]'},
+ 'investicie.html':{'btn':['#profiles .pbtn','#amounts .chip']}}
+def lsjs(key):
+    return ("<script>try{var h=location.hash;if(h.indexOf('#k-')===0){var s=h.slice(3).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';"
+     "var o=JSON.parse(decodeURIComponent(escape(atob(s))));if(o.ls)localStorage.setItem('"+key+"',o.ls)}}catch(e){}</script>")
 def addadv(s,name):
-    if "'#poradca'" not in s or 'kk_poradca' in s.split('</head>')[0]: return s
+    if name not in RES or 'kk_poradca' in s.split('</head>')[0]: return s
     i=s.find('<head>')+len('<head>')
-    return s[:i]+'\n'+ADVJS+s[i:]
+    pre=ADVJS+(lsjs(PL[name]['ls']) if 'ls' in PL.get(name,{}) else '')
+    s=s[:i]+'\n'+pre+s[i:]
+    if name in PL and 'kk_bar' not in s:
+        js=open(os.path.join(_D,'plink.js')).read().replace('(CFG)','('+_json.dumps(PL[name],ensure_ascii=False)+')')
+        css=open(os.path.join(_D,'plink.css')).read()
+        j=s.rfind('</body>');s=s[:j]+'<style>'+css+'</style><script>'+js+'</script>\n'+s[j:]
+    return s
 def wrap(s):
     i=s.index('</style>')+len('</style>')
     return HEAD+s[:i]+'\n</head>\n<body>\n'+s[i:]+'\n</body>\n</html>\n'
@@ -105,4 +122,6 @@ FULL={'Kalkulacka_investicna_mapa.html':'investicie.html','Kalkulacka_max_hypote
 for a,b in FULL.items():
     open(os.path.join(OUT,b),'w').write(addadv(addhead(addpdf(addcta(addbar(addfoot(open(SRC+a).read()),b),b),b),b),b))
 open(os.path.join(OUT,'index.html'),'w').write(addhead(addfoot(wrap(open(os.path.join(os.path.dirname(__file__),'index_src.html')).read())),'index.html'))
+# poradca.html = Ivorov rozcestnik (bez statistiky a bez odkazu z webu)
+open(os.path.join(OUT,'poradca.html'),'w').write(addfoot(wrap(open(os.path.join(_D,'poradca_src.html')).read())))
 print(sorted(os.listdir(OUT)))
