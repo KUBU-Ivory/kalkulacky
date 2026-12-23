@@ -493,7 +493,7 @@ function build(png){
    if(k.n){f(8,0,MUTED);d.splitTextToSize(k.n,cw-8).forEach(function(l){d.text(l,x+4,yy+lh(8)*0.6);yy+=lh(8)})}});
   y+=h+6}
  // graf (ak sa zmesti na stranu)
- if(png){var avail=BOT-y-78,gw=CW,gh=gw*png.h/png.w;if(gh>avail-8){gh=avail-8;gw=gh*png.w/png.h}
+ if(png){var avail=BOT-y-84,gw=CW,gh=gw*png.h/png.w;if(gh>avail-8){gh=avail-8;gw=gh*png.w/png.h}
   if(gh>=38){if(png.lg&&png.lg.length){var lx=M;f(8.5,0,INK);png.lg.forEach(function(it){var w=d.getTextWidth(it.t)+9;if(lx+w>W-M){lx=M;y+=5}d.setFillColor.apply(d,it.c);d.roundedRect(lx,y+0.6,4,2.6,0.6,0.6,'F');d.text(it.t,lx+5.5,y+3.1);lx+=w+3});y+=6}
    d.addImage(png.u,'PNG',M+(CW-gw)/2,y,gw,gh);y+=gh+4}}
  // na co mysliet
@@ -502,12 +502,20 @@ function build(png){
   f(10,0,INK);L.forEach(function(l){d.text(l,M+5,y+lh(10)*0.75);y+=lh(10)});y+=1.5});
  // z coho sme vychadzali (jeden riadok)
  var KS=(C.keys?C.keys():[]).filter(Boolean);if(KS.length){y+=2;f(8.5,0);var ks=KS.map(function(r){return r[0]+': '+r[1]}).join('  ·  ');var KL=d.splitTextToSize('Vychádzali sme z: '+ks,CW);need(KL.length*lh(8.5));f(8.5,0,MUTED);KL.forEach(function(l){d.text(l,M,y+lh(8.5)*0.75);y+=lh(8.5)})}
- // dalsi krok
- f(9.5,0);var CL=d.splitTextToSize('Pozriem sa na vašu situáciu a navrhnem riešenie na mieru, od hypotéky cez investície po poistenie. Konzultácia je nezáväzná.',CW-12),ch=17+CL.length*lh(9.5);
- need(ch+8);y+=5;d.setFillColor.apply(d,NAVY);d.roundedRect(M,y,CW,ch,2.5,2.5,'F');
+ // spodny riadok: kontakt (vlavo) + odporucanie s QR (vpravo)
+ var url=location.origin+location.pathname,g=4,w1=CW*0.56,w2=CW-w1-g,qs=21;
+ f(9,0);var CL=d.splitTextToSize('Pozriem sa na vašu situáciu a navrhnem riešenie na mieru, od hypotéky cez investície po poistenie. Konzultácia je nezáväzná.',w1-12);
+ f(8.5,0);var RL=d.splitTextToSize('Pošlite mu túto kalkulačku. Stačí naskenovať QR kód.',w2-qs-10);
+ var ch=Math.max(17+CL.length*lh(9)+2,qs+6,14+RL.length*lh(8.5)+6);need(ch+6);y+=5;
+ d.setFillColor.apply(d,NAVY);d.roundedRect(M,y,w1,ch,2.5,2.5,'F');
  f(12,1,[255,255,255]);d.text('Chcete to prebrať?',M+6,y+8);
- f(9.5,0,[220,230,245]);CL.forEach(function(l,i){d.text(l,M+6,y+13.5+i*lh(9.5))});
- f(9.5,1,[255,255,255]);d.text('+421 908 844 237  ·  kundrikivor@ovbmail.eu',M+6,y+ch-4);y+=ch+4;
+ f(9,0,[220,230,245]);CL.forEach(function(l,i){d.text(l,M+6,y+13.5+i*lh(9))});
+ f(9,1,[255,255,255]);d.text('+421 908 844 237  ·  kundrikivor@ovbmail.eu',M+6,y+ch-4.5);
+ var x2=M+w1+g;d.setDrawColor.apply(d,LINE);d.setLineWidth(0.3);d.setFillColor.apply(d,TINT);d.roundedRect(x2,y,w2,ch,2.5,2.5,'FD');
+ try{var q=qrcode(0,'M');q.addData(url);q.make();var nq=q.getModuleCount(),ms=qs/nq,qx=x2+w2-qs-3,qy=y+(ch-qs)/2;d.setFillColor(255,255,255);d.rect(qx-1,qy-1,qs+2,qs+2,'F');d.setFillColor.apply(d,NAVY);
+  for(var r=0;r<nq;r++)for(var c=0;c<nq;c++)if(q.isDark(r,c))d.rect(qx+c*ms,qy+r*ms,ms+0.02,ms+0.02,'F');d.link(qx,qy,qs,qs,{url:url})}catch(e){}
+ f(10,1,NAVY);d.text(d.splitTextToSize('Poznáte niekoho, komu by to pomohlo?',w2-qs-10),x2+5,y+8);
+ f(8.5,0,INK);RL.forEach(function(l,i){d.text(l,x2+5,y+8+2*lh(10)+i*lh(8.5))});y+=ch+4;
  // pata na kazdej strane
  var n=d.getNumberOfPages();for(var p=1;p<=n;p++){d.setPage(p);d.setDrawColor.apply(d,LINE);d.setLineWidth(0.3);d.line(M,297-16,W-M,297-16);
   f(7,0,MUTED);d.text(d.splitTextToSize('Výpočet je orientačný. Vychádza zo zadaných údajov a predpokladov, nie je ponukou ani investičným odporúčaním a výnosy z investícií nie sú zaručené. Mgr. Ivor Kundrik, Financial Advisor · +421 908 844 237 · kundrikivor@ovbmail.eu',CW-18),M,297-12);
@@ -517,34 +525,36 @@ function build(png){
 
 /* Upozornenie Ivorovi emailom (Web3Forms) + nepovinny kontakt so suhlasom. Bez kluca je vypnute. */
 var W3KEY='82e24aaf-685a-42f5-b4a4-e6e42299f267';
+function cname(){var k=$('#klient');return location.hash.indexOf('#k-')===0&&k?k.value.trim():''}
 function summary(){var o=[];try{var l=C.lead();if(l)o.push(l);(C.kpi?C.kpi():[]).slice(0,3).forEach(function(k){o.push(k.l+': '+k.v)})}catch(e){}return o.join('\n')}
 function inputsLine(){try{return (C.keys?C.keys():[]).filter(Boolean).map(function(r){return r[0]+': '+r[1]}).join(' · ')}catch(e){return''}}
 function send(o){if(!W3KEY)return Promise.resolve(false);try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'pdf/'+PAGE.replace('.html',''),title:'PDF',event:true})}catch(e){}
- o.access_key=W3KEY;o.subject=o._subject;delete o._subject;o.from_name='Kalkulačky – web';o['Kalkulačka']=document.title;o['Odkaz']=location.href.split('#')[0];o['Čas']=new Date().toLocaleString('sk-SK');
+ o.access_key=W3KEY;o.subject=o._subject;delete o._subject;o.from_name='Kalkulačky – web';o['Kalkulačka']=document.title;var cn=cname();if(cn)o['Klient (z vášho odkazu)']=cn;o['Odkaz na výpočet']=location.href;o['Čas']=new Date().toLocaleString('sk-SK');
  return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.ok}).catch(function(){return false})}
-function notify(){send({_subject:'Stiahnuté PDF: '+document.title,'Výsledok':summary(),'Zadané hodnoty':inputsLine(),'Kontakt':'nezadaný (klient zostal anonymný)'})}
+function notify(){var cn=cname();send({_subject:'Stiahnuté PDF: '+document.title+(cn?' – '+cn:''),'Výsledok':summary(),'Zadané hodnoty':inputsLine(),'Kontakt':cn?'klient z vášho odkazu':'nezadaný (klient zostal anonymný)'})}
 function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
-function lead(btn){if(!W3KEY)return;var box=btn.closest('.kcta')||document.body;if(box.querySelector('.klead'))return;
- var f=document.createElement('form');f.className='klead';f.noValidate=true;
- f.innerHTML='<b>PDF je stiahnuté. Chcete, aby som vám výsledok vysvetlil?</b><span>Nechajte mi kontakt a ozvem sa vám. Je to nepovinné a nezáväzné.</span>'+
+function lead(btn,cta){if(!W3KEY)return;var box=btn.closest('.kcta')||document.body,old=box.querySelector('.klead');if(old){if(cta){old.querySelector('b').textContent='Ozvem sa vám';var i=old.querySelector('[name=kontakt]');if(i)i.focus()}return}
+ var f=document.createElement('form');f.className='klead';if(cta)f.dataset.cta='1';f.noValidate=true;
+ f.innerHTML=(cta?'<b>Ozvem sa vám</b><span>Nechajte mi kontakt a ozvem sa s riešením na mieru. Konzultácia je nezáväzná.</span>':'<b>PDF je stiahnuté. Chcete, aby som vám výsledok vysvetlil?</b><span>Nechajte mi kontakt a ozvem sa vám. Je to nepovinné a nezáväzné.</span>')+
   '<div class="kf"><input name="meno" autocomplete="name" placeholder="Meno" aria-label="Meno"><input name="kontakt" autocomplete="tel" placeholder="Telefón alebo email" aria-label="Telefón alebo email"></div>'+
   '<label class="ks"><input type="checkbox" name="suhlas"> Súhlasím, aby ma Mgr. Ivor Kundrik kontaktoval ohľadom tohto výpočtu. Údaje použije len na tento účel a na požiadanie ich vymaže.</label>'+
   '<div class="kr"><button type="submit" class="kbtn">Ozvite sa mi</button><button type="button" class="kx">Nie, ďakujem</button></div><p class="km" aria-live="polite"></p>';
- box.appendChild(f);var m=f.querySelector('.km');
+ box.appendChild(f);var m=f.querySelector('.km');if(cname())f.meno.value=cname();if(cta)setTimeout(function(){f.kontakt.focus()},50);
  f.querySelector('.kx').addEventListener('click',function(){f.remove()});
  f.addEventListener('submit',function(ev){ev.preventDefault();var k=f.kontakt.value.trim(),n=f.meno.value.trim();
   if(!k){m.textContent='Doplňte prosím telefón alebo email.';f.kontakt.focus();return}
   if(!f.suhlas.checked){m.textContent='Prosím, potvrďte súhlas, aby som vás mohol kontaktovať.';return}
-  m.textContent='Odosielam…';send({_subject:'Nový kontakt z kalkulačky: '+(n||k),'Meno':n,'Kontakt':k,'Súhlas':'áno, '+new Date().toLocaleString('sk-SK'),'Výsledok':summary(),'Zadané hodnoty':inputsLine()}).then(function(ok){if(!ok){m.textContent='Nepodarilo sa odoslať. Zavolajte mi prosím na +421 908 844 237.';return}
+  m.textContent='Odosielam…';send({_subject:(f.dataset.cta?'Žiadosť o konzultáciu: ':'Nový kontakt z kalkulačky: ')+(n||k),'Meno':n,'Kontakt':k,'Súhlas':'áno, '+new Date().toLocaleString('sk-SK'),'Výsledok':summary(),'Zadané hodnoty':inputsLine()}).then(function(ok){if(!ok){m.textContent='Nepodarilo sa odoslať. Zavolajte mi prosím na +421 908 844 237.';return}
    f.innerHTML='<b>Ďakujem, ozvem sa vám čo najskôr.</b><span>Ak sa ponáhľate, zavolajte: <a href="tel:+421908844237">+421 908 844 237</a></span>'})})}
 var busy=false;
 function run(btn){if(busy)return;busy=true;var t=btn.textContent;btn.textContent='Pripravujem PDF…';
- var libs=window.jspdf&&window.KFONTS?Promise.resolve():Promise.all([load(base+'jspdf.umd.min.js'),load(base+'kfonts.js')]);
+ var libs=window.jspdf&&window.KFONTS&&window.qrcode?Promise.resolve():Promise.all([load(base+'jspdf.umd.min.js'),load(base+'kfonts.js'),load(base+'qrcode.js')]);
  var undo=null;libs.then(fixSize).then(function(u){undo=u;return chartPng()}).then(function(png){if(undo)undo();build(png);notify();lead(btn)}).catch(function(e){alert('PDF sa nepodarilo vytvoriť. Skúste to prosím znova.')}).then(function(){busy=false;btn.textContent=t})}
 function go(){var box=$('.kcta');var b=document.createElement('button');b.type='button';b.className='kbtn kpdf';b.textContent='Stiahnuť výsledok v PDF';
  b.addEventListener('click',function(){run(b)});
  if(box){var w=document.createElement('div');w.className='kacts';var m=box.querySelector('a.kbtn');box.appendChild(w);w.appendChild(b);if(m)w.appendChild(m);
-  if(W3KEY){var ni=document.createElement('small');ni.className='kinfo';ni.textContent='Pri stiahnutí PDF sa mi anonymne pošle výsledok a zadané čísla (bez mena), aby som vedel, čo vás zaujíma. Kontakt mi necháte, len ak budete chcieť.';box.appendChild(ni)}}
+  if(W3KEY&&m)m.addEventListener('click',function(ev){ev.preventDefault();lead(b,true)});
+  if(W3KEY){var ni=document.createElement('small');ni.className='kinfo';ni.textContent=cname()?'Pri stiahnutí PDF sa mi pošle výsledok a zadané čísla, aby som vedel, čo vás zaujíma.':'Pri stiahnutí PDF sa mi anonymne pošle výsledok a zadané čísla (bez mena), aby som vedel, čo vás zaujíma. Kontakt mi necháte, len ak budete chcieť.';box.appendChild(ni)}}
  else{var s=document.createElement('section');s.className='kcta';s.appendChild(b);var ft=document.querySelector('footer:last-of-type');ft?ft.parentNode.insertBefore(s,ft):document.body.appendChild(s)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,10)})("hypoteka.html");
 </script>
