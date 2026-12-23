@@ -476,7 +476,7 @@ function inputsLine(){try{return (C.keys?C.keys():[]).filter(Boolean).map(functi
 function send(o){if(!W3KEY)return Promise.resolve(false);try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'pdf/'+PAGE.replace('.html',''),title:'PDF',event:true})}catch(e){}
  o.access_key=W3KEY;o.subject=o._subject;delete o._subject;o.from_name='Kalkulačky – web';o['Kalkulačka']=document.title;var cn=cname();if(cn)o['Klient (z vášho odkazu)']=cn;o['Odkaz na výpočet']=location.href;o['Čas']=new Date().toLocaleString('sk-SK');
  return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.ok}).catch(function(){return false})}
-function notify(){if(location.hash==='#poradca')return;var cn=cname();send({_subject:'Stiahnuté PDF: '+document.title+(cn?' – '+cn:''),'Výsledok':summary(),'Zadané hodnoty':inputsLine(),'Kontakt':cn?'klient z vášho odkazu':'nezadaný (klient zostal anonymný)'})}
+function notify(){if(location.hash==='#poradca')return;var cn=cname();send({_subject:'Stiahnuté PDF: '+document.title+(cn?' – '+cn:''),'Výsledok':summary(),'Zadané hodnoty':inputsLine(),'Kontakt':cn?'klient z vášho odkazu':'nezadaný'})}
 function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
 function lead(btn,cta){if(!W3KEY)return;var box=btn.closest('.kcta')||document.body,old=box.querySelector('.klead');if(old){if(cta){old.querySelector('b').textContent='Ozvem sa vám';var i=old.querySelector('[name=kontakt]');if(i)i.focus()}return}
  var f=document.createElement('form');f.className='klead';if(cta)f.dataset.cta='1';f.noValidate=true;
@@ -499,7 +499,7 @@ function go(){var box=$('.kcta');var b=document.createElement('button');b.type='
  b.addEventListener('click',function(){run(b)});
  if(box){var w=document.createElement('div');w.className='kacts';var m=box.querySelector('a.kbtn');box.appendChild(w);w.appendChild(b);if(m)w.appendChild(m);
   if(W3KEY&&m)m.addEventListener('click',function(ev){ev.preventDefault();lead(b,true)});
-  if(W3KEY){var ni=document.createElement('small');ni.className='kinfo';var it=function(){ni.textContent=cname()?'Pri stiahnutí PDF sa mi pošle výsledok, zadané čísla a vaše meno z tohto odkazu, aby som vedel, čo vás zaujíma.':'Pri stiahnutí PDF sa mi anonymne pošle výsledok a zadané čísla (bez mena), aby som vedel, čo vás zaujíma. Kontakt mi necháte, len ak budete chcieť.'};it();document.addEventListener('input',it);window.addEventListener('load',function(){setTimeout(it,600)});box.appendChild(ni)}}
+  if(W3KEY){var ni=document.createElement('small');ni.className='kinfo';var it=function(){ni.textContent=cname()?'Pri stiahnutí PDF sa mi emailom cez službu Web3Forms pošle výsledok, zadané čísla, vaše meno z tohto odkazu a IP adresa, aby som vedel, čo vás zaujíma.':'Pri stiahnutí PDF sa mi emailom cez službu Web3Forms pošle výsledok, zadané čísla a IP adresa, aby som vedel, čo ľudí zaujíma. Meno a kontakt mi necháte, len ak budete chcieť.'};it();document.addEventListener('input',it);window.addEventListener('load',function(){setTimeout(it,600)});box.appendChild(ni)}}
  else{var s=document.createElement('section');s.className='kcta';s.appendChild(b);var ft=document.querySelector('footer:last-of-type');ft?ft.parentNode.insertBefore(s,ft):document.body.appendChild(s)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,10)})("splatky.html");
 </script>
