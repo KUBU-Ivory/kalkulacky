@@ -87,10 +87,8 @@ def addhead(s,name):
       '<meta name="twitter:card" content="summary_large_image">'+GC)
     i=s.find('</head>')
     return s[:i]+tags+'\n'+s[i:]
-# Poradca: po jednom otvoreni s #poradca si prehliadac zapamata rezim (localStorage); #klient ho vypne
-ADVJS=("<script>try{var h=location.hash;if(h==='#poradca')localStorage.setItem('kk_poradca','1');"
- "else if(h==='#klient')localStorage.removeItem('kk_poradca');"
- "else if(!h&&localStorage.getItem('kk_poradca')==='1')history.replaceState(null,'',location.pathname+location.search+'#poradca')}catch(e){}"
+# Poradca: rezim len s koncovkou #poradca (odkazy z poradca.html). Nic sa nepamata, bezna adresa je vzdy pohlad klienta.
+ADVJS=("<script>try{localStorage.removeItem('kk_poradca')}catch(e){}"
  "addEventListener('hashchange',function(){if(/^#(poradca$|klient$|k-)/.test(location.hash))location.reload()})</script>")
 # Odkaz pre klienta s menom pre kalkulacky bez vlastneho (plink.js). ls = kluc localStorage, ktory stranka cita pri starte.
 PL={'hypoteka.html':{'own':1},'nehnutelnost-vs-etf.html':{'own':1},

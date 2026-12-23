@@ -1,5 +1,5 @@
 (function(C){
-/* Odkaz pre klienta s menom a cislami (#k-...). Poradca: #poradca (pamata si prehliadac). Klient: #k-<base64url JSON>. */
+/* Odkaz pre klienta s menom a cislami (#k-...). Poradca: #poradca (z poradca.html). Klient: #k-<base64url JSON>. */
 function $(q){return document.querySelector(q)}
 function enc(o){var b=btoa(unescape(encodeURIComponent(JSON.stringify(o))));return b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function dec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}

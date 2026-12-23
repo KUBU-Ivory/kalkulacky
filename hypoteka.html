@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sk">
 <head>
-<script>try{var h=location.hash;if(h==='#poradca')localStorage.setItem('kk_poradca','1');else if(h==='#klient')localStorage.removeItem('kk_poradca');else if(!h&&localStorage.getItem('kk_poradca')==='1')history.replaceState(null,'',location.pathname+location.search+'#poradca')}catch(e){}addEventListener('hashchange',function(){if(/^#(poradca$|klient$|k-)/.test(location.hash))location.reload()})</script>
+<script>try{localStorage.removeItem('kk_poradca')}catch(e){}addEventListener('hashchange',function(){if(/^#(poradca$|klient$|k-)/.test(location.hash))location.reload()})</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="Mgr. Ivor Kundrik">
@@ -532,7 +532,7 @@ function inputsLine(){try{return (C.keys?C.keys():[]).filter(Boolean).map(functi
 function send(o){if(!W3KEY)return Promise.resolve(false);try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'pdf/'+PAGE.replace('.html',''),title:'PDF',event:true})}catch(e){}
  o.access_key=W3KEY;o.subject=o._subject;delete o._subject;o.from_name='Kalkulačky – web';o['Kalkulačka']=document.title;var cn=cname();if(cn)o['Klient (z vášho odkazu)']=cn;o['Odkaz na výpočet']=location.href;o['Čas']=new Date().toLocaleString('sk-SK');
  return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.ok}).catch(function(){return false})}
-function notify(){try{if(localStorage.getItem('kk_poradca')==='1')return}catch(e){}var cn=cname();send({_subject:'Stiahnuté PDF: '+document.title+(cn?' – '+cn:''),'Výsledok':summary(),'Zadané hodnoty':inputsLine(),'Kontakt':cn?'klient z vášho odkazu':'nezadaný (klient zostal anonymný)'})}
+function notify(){if(location.hash==='#poradca')return;var cn=cname();send({_subject:'Stiahnuté PDF: '+document.title+(cn?' – '+cn:''),'Výsledok':summary(),'Zadané hodnoty':inputsLine(),'Kontakt':cn?'klient z vášho odkazu':'nezadaný (klient zostal anonymný)'})}
 function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
 function lead(btn,cta){if(!W3KEY)return;var box=btn.closest('.kcta')||document.body,old=box.querySelector('.klead');if(old){if(cta){old.querySelector('b').textContent='Ozvem sa vám';var i=old.querySelector('[name=kontakt]');if(i)i.focus()}return}
  var f=document.createElement('form');f.className='klead';if(cta)f.dataset.cta='1';f.noValidate=true;
@@ -569,7 +569,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .kk_bar #kk_msg{flex-basis:100%;font-size:13px;opacity:.85}
 .kk_bar #kk_msg:empty{display:none}
 </style><script>(function(C){
-/* Odkaz pre klienta s menom a cislami (#k-...). Poradca: #poradca (pamata si prehliadac). Klient: #k-<base64url JSON>. */
+/* Odkaz pre klienta s menom a cislami (#k-...). Poradca: #poradca (z poradca.html). Klient: #k-<base64url JSON>. */
 function $(q){return document.querySelector(q)}
 function enc(o){var b=btoa(unescape(encodeURIComponent(JSON.stringify(o))));return b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function dec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}
