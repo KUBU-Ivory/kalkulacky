@@ -55,6 +55,13 @@ def addcta(s,name):
     i=s.rfind('</body>')
     return s[:i]+'<style>'+css+'</style><script>'+js+'</script>\n'+s[i:]
 
+# Tlacidlo Stiahnut vysledok v PDF (pdf.js, kniznice v lib/ sa nacitaju az po kliknuti)
+def addpdf(s,name):
+    if name not in RES or 'kpdf' in s: return s
+    js=open(os.path.join(_D,'pdf.js')).read().replace('(CFG)','('+_json.dumps(name)+')')
+    i=s.rfind('</body>')
+    return s[:i]+'<script>'+js+'</script>\n'+s[i:]
+
 # Nahlad pri zdielani (Open Graph) + anonymna statistika GoatCounter (bez cookies)
 SITE='https://kubu-ivory.github.io/kalkulacky/'
 OGD={'index.html':'Hypotéka, investície, byt na prenájom aj dôchodok. Prepočítajte si to a výsledok vám rád vysvetlím.',
@@ -84,10 +91,10 @@ def wrap(s):
     i=s.index('</style>')+len('</style>')
     return HEAD+s[:i]+'\n</head>\n<body>\n'+s[i:]+'\n</body>\n</html>\n'
 for a,b in M.items():
-    open(os.path.join(OUT,b),'w').write(addhead(addcta(addbar(addfoot(wrap(open(SRC+a).read())),b),b),b))
+    open(os.path.join(OUT,b),'w').write(addhead(addpdf(addcta(addbar(addfoot(wrap(open(SRC+a).read())),b),b),b),b))
 FULL={'Kalkulacka_investicna_mapa.html':'investicie.html','Kalkulacka_max_hypoteka.html':'max-hypoteka.html','Kalkulacka_vynos_nehnutelnosti.html':'nehnutelnost.html'}
 # FULL = uz kompletne HTML dokumenty (stiahnute artifacty), kopiruju sa bez obalenia
 for a,b in FULL.items():
-    open(os.path.join(OUT,b),'w').write(addhead(addcta(addbar(addfoot(open(SRC+a).read()),b),b),b))
+    open(os.path.join(OUT,b),'w').write(addhead(addpdf(addcta(addbar(addfoot(open(SRC+a).read()),b),b),b),b))
 open(os.path.join(OUT,'index.html'),'w').write(addhead(addfoot(wrap(open(os.path.join(os.path.dirname(__file__),'index_src.html')).read())),'index.html'))
 print(sorted(os.listdir(OUT)))
