@@ -18,3 +18,4 @@
 .kcta .klead .kx{background:none;border:0;color:inherit;opacity:.7;text-decoration:underline;font:inherit;cursor:pointer}
 .kcta .klead .km{margin:0;font-size:14px;color:#d22630}
 .kcta .klead .km:empty{display:none}
+.kcta .kinfo{flex-basis:100%;font-size:12.5px;opacity:.7;line-height:1.45;max-width:60em}

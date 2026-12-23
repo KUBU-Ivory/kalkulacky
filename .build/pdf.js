@@ -172,6 +172,7 @@ function run(btn){if(busy)return;busy=true;var t=btn.textContent;btn.textContent
  var undo=null;libs.then(fixSize).then(function(u){undo=u;return chartPng()}).then(function(png){if(undo)undo();build(png);notify();lead(btn)}).catch(function(e){alert('PDF sa nepodarilo vytvoriť. Skúste to prosím znova.')}).then(function(){busy=false;btn.textContent=t})}
 function go(){var box=$('.kcta');var b=document.createElement('button');b.type='button';b.className='kbtn kpdf';b.textContent='Stiahnuť výsledok v PDF';
  b.addEventListener('click',function(){run(b)});
- if(box){var w=document.createElement('div');w.className='kacts';var m=box.querySelector('a.kbtn');box.appendChild(w);w.appendChild(b);if(m)w.appendChild(m)}
+ if(box){var w=document.createElement('div');w.className='kacts';var m=box.querySelector('a.kbtn');box.appendChild(w);w.appendChild(b);if(m)w.appendChild(m);
+  var ni=document.createElement('small');ni.className='kinfo';ni.textContent='Pri stiahnutí PDF sa mi anonymne pošle výsledok a zadané čísla (bez mena), aby som vedel, čo vás zaujíma. Kontakt mi necháte, len ak budete chcieť.';box.appendChild(ni)}
  else{var s=document.createElement('section');s.className='kcta';s.appendChild(b);var ft=document.querySelector('footer:last-of-type');ft?ft.parentNode.insertBefore(s,ft):document.body.appendChild(s)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,10)})(CFG);
