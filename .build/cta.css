@@ -7,3 +7,14 @@
 .kcta .kacts{display:flex;flex-wrap:wrap;gap:10px}
 .kcta button.kbtn{border:2px solid #1d5fbf;background:transparent;color:inherit;font-family:inherit;cursor:pointer}
 .kcta button.kbtn:hover{background:rgba(29,95,191,.12)}
+.kcta .klead{flex-basis:100%;margin-top:6px;padding:16px;border:1px solid rgba(127,127,127,.35);border-radius:14px;display:flex;flex-direction:column;gap:10px}
+.kcta .klead b{font-size:17px;margin:0}
+.kcta .klead .kf{display:flex;flex-wrap:wrap;gap:10px}
+.kcta .klead .kf input{flex:1 1 200px;min-height:44px;padding:0 12px;border:1px solid rgba(127,127,127,.5);border-radius:10px;font:inherit;font-size:16px;background:transparent;color:inherit}
+.kcta .klead .ks{display:flex;gap:8px;align-items:flex-start;font-size:13px;opacity:.85;line-height:1.4}
+.kcta .klead .ks input{margin-top:2px;width:18px;height:18px;flex:none}
+.kcta .klead .kr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kcta .klead button.kbtn{background:#1d5fbf;color:#fff}
+.kcta .klead .kx{background:none;border:0;color:inherit;opacity:.7;text-decoration:underline;font:inherit;cursor:pointer}
+.kcta .klead .km{margin:0;font-size:14px;color:#d22630}
+.kcta .klead .km:empty{display:none}
