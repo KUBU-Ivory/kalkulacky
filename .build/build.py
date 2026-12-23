@@ -87,14 +87,22 @@ def addhead(s,name):
       '<meta name="twitter:card" content="summary_large_image">'+GC)
     i=s.find('</head>')
     return s[:i]+tags+'\n'+s[i:]
+# Poradca: po jednom otvoreni s #poradca si prehliadac zapamata rezim (localStorage); #klient ho vypne
+ADVJS=("<script>try{var h=location.hash;if(h==='#poradca')localStorage.setItem('kk_poradca','1');"
+ "else if(h==='#klient')localStorage.removeItem('kk_poradca');"
+ "else if(!h&&localStorage.getItem('kk_poradca')==='1')history.replaceState(null,'',location.pathname+location.search+'#poradca')}catch(e){}</script>")
+def addadv(s,name):
+    if "'#poradca'" not in s or 'kk_poradca' in s.split('</head>')[0]: return s
+    i=s.find('<head>')+len('<head>')
+    return s[:i]+'\n'+ADVJS+s[i:]
 def wrap(s):
     i=s.index('</style>')+len('</style>')
     return HEAD+s[:i]+'\n</head>\n<body>\n'+s[i:]+'\n</body>\n</html>\n'
 for a,b in M.items():
-    open(os.path.join(OUT,b),'w').write(addhead(addpdf(addcta(addbar(addfoot(wrap(open(SRC+a).read())),b),b),b),b))
+    open(os.path.join(OUT,b),'w').write(addadv(addhead(addpdf(addcta(addbar(addfoot(wrap(open(SRC+a).read())),b),b),b),b),b))
 FULL={'Kalkulacka_investicna_mapa.html':'investicie.html','Kalkulacka_max_hypoteka.html':'max-hypoteka.html','Kalkulacka_vynos_nehnutelnosti.html':'nehnutelnost.html'}
 # FULL = uz kompletne HTML dokumenty (stiahnute artifacty), kopiruju sa bez obalenia
 for a,b in FULL.items():
-    open(os.path.join(OUT,b),'w').write(addhead(addpdf(addcta(addbar(addfoot(open(SRC+a).read()),b),b),b),b))
+    open(os.path.join(OUT,b),'w').write(addadv(addhead(addpdf(addcta(addbar(addfoot(open(SRC+a).read()),b),b),b),b),b))
 open(os.path.join(OUT,'index.html'),'w').write(addhead(addfoot(wrap(open(os.path.join(os.path.dirname(__file__),'index_src.html')).read())),'index.html'))
 print(sorted(os.listdir(OUT)))
