@@ -467,7 +467,7 @@ function build(png){
  d.save(fn)}
 
 /* Upozornenie Ivorovi emailom (Web3Forms) + nepovinny kontakt so suhlasom. Bez kluca je vypnute. */
-var W3KEY='';
+var W3KEY='82e24aaf-685a-42f5-b4a4-e6e42299f267';
 function summary(){var o=[];try{var l=C.lead();if(l)o.push(l);(C.kpi?C.kpi():[]).slice(0,3).forEach(function(k){o.push(k.l+': '+k.v)})}catch(e){}return o.join('\n')}
 function inputsLine(){try{return (C.keys?C.keys():[]).filter(Boolean).map(function(r){return r[0]+': '+r[1]}).join(' · ')}catch(e){return''}}
 function send(o){if(!W3KEY)return Promise.resolve(false);try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'pdf/'+PAGE.replace('.html',''),title:'PDF',event:true})}catch(e){}
